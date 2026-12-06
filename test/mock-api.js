@@ -4,7 +4,7 @@
   const padrao = window.__CAT.padrao();
   let fnProg = null;
   window.api = {
-    catalogo: async () => ({ opcoes: OPCOES, programas: PROGRAMAS, padrao, versao: window.__VERSAO || '1.2.0' }),
+    catalogo: async () => ({ opcoes: OPCOES, programas: PROGRAMAS, padrao, versao: window.__VERSAO || '1.2.1' }),
     info: async () => ({ ok: true, compat: { nivel: 'testado', chave: 'testado', texto: 'Testado nesta versão (Windows 11 26H2).' }, info: { windows: 'Microsoft Windows 11 Pro', build: 26300, ubr: 9974, versao: '26H2', cpu: 'AMD A10-8780P Radeon R8', nucleos: 2, threads: 4, ramGB: 7.7, ramLivreGB: 5.3, disco: 'SSD SATA 119 GB', cLivreGB: 87.9, bateria: false, processos: 159, servicos: 102, defenderPresente: true, tamper: true, tempoReal: true, winget: true, aplicadas: [], aplicadoEm: '' } }),
     validar: async (o) => window.__CAT.validar(o),
     // simula o motor: etapas do plano real, com mensagens espaçadas (window.__RAPIDO acelera)

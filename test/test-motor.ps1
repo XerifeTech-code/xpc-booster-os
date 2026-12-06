@@ -28,6 +28,12 @@ if ($r2 -notmatch "'Microsoft.DesktopAppInstaller'") { Falha 'rodada2 pode remov
 $r5 = Get-Content "$m\rodada5.ps1" -Raw
 if ($r5 -notmatch 'LanguageExperiencePack') { Falha 'rodada5 pode remover o pacote de idioma' }
 if ($r5 -match 'Browser\\\.InternetExplorer') { Falha 'rodada5 remove o modo IE' }
+# trava: o motor roda de uma copia em ProgramData, entao o papel de parede precisa achar as imagens fora de ..\papeis
+$papel = Get-Content "$m\papel.ps1" -Raw
+$main = Get-Content (Join-Path (Split-Path $PSScriptRoot -Parent) 'main.js') -Raw
+if ($papel -notmatch 'XPCOS_PAPEIS') { Falha 'papel.ps1 nao usa XPCOS_PAPEIS' }
+if ($main -notmatch 'XPCOS_PAPEIS: PASTA_PAPEIS') { Falha 'main.js nao informa a pasta dos papeis ao motor' }
+if ($main -notmatch "path.join\(PASTA_DADOS, 'papeis'\)") { Falha 'main.js nao copia os papeis junto com o motor' }
 # info.ps1 devolve JSON valido (somente leitura)
 $j = & powershell -NoProfile -ExecutionPolicy Bypass -File "$m\info.ps1" | Select-Object -Last 1 | ConvertFrom-Json
 if (-not $j.build) { Falha 'info.ps1 nao devolveu build' }

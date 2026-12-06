@@ -7,6 +7,7 @@ const opc = require('./src/opcoes');
 
 const PASTA_DADOS = path.join(process.env.ProgramData || 'C:\\ProgramData', 'XPC Booster OS');
 const PASTA_MOTOR = app.isPackaged ? path.join(process.resourcesPath, 'motor') : path.join(__dirname, 'motor');
+const PASTA_PAPEIS = app.isPackaged ? path.join(process.resourcesPath, 'papeis') : path.join(__dirname, 'papeis');
 const CANAL = 'https://www.youtube.com/@xerifetech';
 let janela = null;
 let rodando = null;
@@ -41,13 +42,17 @@ function motorSeguro() {
   try {
     fs.mkdirSync(destino, { recursive: true });
     for (const f of fs.readdirSync(PASTA_MOTOR)) if (f.endsWith('.ps1')) fs.copyFileSync(path.join(PASTA_MOTOR, f), path.join(destino, f));
+    // os papéis de parede vão junto: o papel.ps1 procura em ..\papeis
+    const papeis = path.join(PASTA_DADOS, 'papeis');
+    fs.mkdirSync(papeis, { recursive: true });
+    for (const f of fs.readdirSync(PASTA_PAPEIS)) if (f.endsWith('.png')) fs.copyFileSync(path.join(PASTA_PAPEIS, f), path.join(papeis, f));
     return destino;
   } catch (_) { return PASTA_MOTOR; }
 }
 
 function ps(script, args, aoLinha, pasta) {
   return new Promise((resolve) => {
-    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(pasta || PASTA_MOTOR, script), ...args], { windowsHide: true });
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(pasta || PASTA_MOTOR, script), ...args], { windowsHide: true, env: { ...process.env, XPCOS_PAPEIS: PASTA_PAPEIS } });
     let resto = '', tudo = '';
     p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8');
     const tratar = (d) => {

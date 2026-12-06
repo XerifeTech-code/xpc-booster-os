@@ -1,6 +1,7 @@
 ## XPC Booster OS {versao}
 
 ### Novidades
+- **1.2.1 - correção do papel de parede:** na 1.2.0 o papel de parede (e a imagem da tela de bloqueio) não era aplicado, porque o motor passou a rodar de `C:\ProgramData` e não encontrava as imagens. Agora o programa informa onde estão as imagens e copia tudo junto. Se o papel de parede não mudou na 1.2.0, é só rodar a 1.2.1.
 - **Progresso em tempo real** ao aplicar: porcentagem que anda sozinha, barra animada, tempo decorrido e restante, a ação que está sendo feita agora e o aviso "Trabalhando agora" (amarelo quando uma etapa longa fica sem mensagem, para você saber que não travou). O progresso aparece também no ícone da barra de tarefas.
 - **Correção importante (versão portátil):** a limpeza de temporários apagava os próprios scripts do programa, que a versão portátil roda de dentro do `%TEMP%`. Resultado: só o papel de parede e o tema eram aplicados. Agora o motor roda de uma cópia em `C:\ProgramData\XPC Booster OS\motor` e a limpeza só apaga temporários com mais de 24 horas. Se você usou a 1.0/1.1 portátil, é só rodar a 1.2.0: as etapas que já foram aplicadas são puladas e o resto é aplicado.
 - A tela "Aplicando" agora aparece assim que você clica em **Aplicar otimização** (antes ficava parada na Revisão).
