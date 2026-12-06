@@ -8,7 +8,7 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&am
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('oculto'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('oculto'), 6000); }
 
 function ir(passo) {
-  if (estado.ocupado && passo !== 'pronto') return;
+  if (estado.ocupado && passo !== 'pronto' && passo !== 'aplicando') return;
   const idx = ORDEM.indexOf(passo);
   estado.tela = passo;
   for (const s of document.querySelectorAll('.tela')) s.classList.add('oculto');
@@ -154,41 +154,71 @@ function verificarAdulteracao() {
 }
 
 // ---------- Aplicar / desfazer ----------
-function iniciarProgresso(chaveTitulo) {
-  estado.ocupado = true; estado.erros = 0; estado.total = 0;
+function iniciarProgresso(chaveTitulo, op) {
+  estado.ocupado = true; estado.erros = 0; estado.total = 0; estado.etapa = null;
   $('#aplicando-titulo').dataset.i18n = chaveTitulo;
   $('#aplicando-titulo').textContent = t(chaveTitulo);
-  $('#log').textContent = ''; $('#lista-etapas').innerHTML = ''; $('#barra').style.width = '0';
+  $('#log').textContent = ''; $('#lista-etapas').innerHTML = ''; $('#acao-atual').textContent = '';
   $('#etapa-atual').textContent = t('apl.preparando'); $('#contagem').textContent = '';
+  $('#barra').classList.remove('fim'); $('#giro').classList.remove('parado');
+  estado.prog = novoProgresso(op, Date.now());
+  clearInterval(estado.relogio);
+  estado.relogio = setInterval(atualizarProgresso, 500);
+  atualizarProgresso();
   ir('aplicando');
 }
 
+// Roda a cada meio segundo: barra, %, tempo, tempo restante e sinal de "ainda trabalhando".
+function atualizarProgresso() {
+  const pr = estado.prog;
+  if (!pr) return;
+  const agora = Date.now();
+  const c = calcular(pr, agora);
+  const pct = Math.floor(c.frac * 100);
+  $('#barra').style.width = (c.frac * 100).toFixed(1) + '%';
+  $('#pct').textContent = pct + '%';
+  $('#tempo').innerHTML = t('apl.tempo', { t: '<b>' + formatarTempo(c.decorrido) + '</b>' });
+  $('#restante').innerHTML = pr.acabou ? '' : (c.restante == null ? esc(t('apl.calculando'))
+    : (c.restante < 60 ? esc(t('apl.quaseLa')) : t('apl.restante', { t: '<b>~' + Math.ceil(c.restante / 60) + ' min</b>' })));
+  const parado = Math.round((agora - pr.ultimo) / 1000);
+  const vivo = $('#vivo');
+  if (pr.acabou) { vivo.textContent = ''; }
+  else if (parado >= 45) { vivo.className = 'vivo lento'; vivo.textContent = t('apl.demorado', { s: parado }); }
+  else { vivo.className = 'vivo'; vivo.textContent = parado < 3 ? t('apl.ativo') : t('apl.vivo', { s: parado }); }
+  window.api.barraTarefas && window.api.barraTarefas(pr.acabou ? -1 : c.frac);
+}
+
 window.api.aoProgresso((d) => {
+  const agora = Date.now();
   if (d.tipo === 'etapa') {
     estado.total = d.total;
     estado.etapa = d;
+    if (estado.prog) aoEtapa(estado.prog, d, agora);
     $('#etapa-atual').textContent = tEtapa(d.chave, d.nome);
     $('#contagem').textContent = t('apl.contagem', { n: d.n, t: d.total });
-    $('#barra').style.width = `${((d.n - 1) / d.total) * 100}%`;
     const li = document.createElement('li');
     li.id = `et-${d.n}`; li.className = 'agora'; li.dataset.chave = d.chave || ''; li.dataset.nome = d.nome; li.textContent = tEtapa(d.chave, d.nome);
     $('#lista-etapas').appendChild(li);
   } else if (d.tipo === 'fim') {
+    if (estado.prog) aoFim(estado.prog, d, agora);
     const li = $(`#et-${d.n}`);
     if (li) li.className = d.codigo === 0 ? 'ok' : (d.codigo === 1 ? 'pulou' : 'erro');
     if (li && d.codigo === 1) li.title = t('apl.jaAplicado');
     if (d.codigo > 1 || d.codigo < 0) estado.erros++;
-    $('#barra').style.width = `${(d.n / Math.max(1, estado.total)) * 100}%`;
   } else {
+    if (estado.prog) aoLog(estado.prog, d.texto, agora);
+    const linha = String(d.texto).replace(/^\[\d\d:\d\d:\d\d\]\s*/, '').trim();
+    if (linha) $('#acao-atual').textContent = '› ' + linha;
     const pre = $('#log');
     const fim = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
     pre.textContent += d.texto + '\n';
     if (fim) pre.scrollTop = pre.scrollHeight;
   }
+  atualizarProgresso();
 });
 
 async function aplicar() {
-  iniciarProgresso('apl.otimizando');
+  iniciarProgresso('apl.otimizando', estado.op);
   estado.modo = 'aplicar';
   const r = await window.api.aplicar(estado.op);
   estado.ocupado = false;
@@ -197,7 +227,7 @@ async function aplicar() {
 
 async function desfazer() {
   if (!confirm(t('apl.confirmaDesfazer'))) return;
-  iniciarProgresso('apl.desfazendo');
+  iniciarProgresso('apl.desfazendo', null);
   estado.modo = 'desfazer';
   const r = await window.api.desfazer();
   estado.ocupado = false;
@@ -206,18 +236,22 @@ async function desfazer() {
 
 function terminar(r, okTitulo, avisoTitulo) {
   const comErro = estado.erros > 0 || !r.ok;
-  $('#barra').style.width = '100%';
-  estado.fim = { comErro, okTitulo, avisoTitulo, erros: estado.erros };
+  let duracao = 0;
+  if (estado.prog) { estado.prog.acabou = true; duracao = (Date.now() - estado.prog.inicio) / 1000; atualizarProgresso(); }
+  clearInterval(estado.relogio);
+  $('#barra').style.width = '100%'; $('#barra').classList.add('fim'); $('#giro').classList.add('parado');
+  $('#pct').textContent = '100%';
+  estado.fim = { comErro, okTitulo, avisoTitulo, erros: estado.erros, duracao };
   mostrarFim();
   estado.info = null;
   ir('pronto');
 }
-
 function mostrarFim() {
   const f = estado.fim;
   if (!f) return;
   $('#pronto-titulo').textContent = t(f.comErro ? f.avisoTitulo : f.okTitulo);
-  $('#pronto-resumo').innerHTML = '<p>' + esc(f.comErro ? t('pronto.erros', { n: f.erros }) : (estado.modo === 'aplicar' ? t('pronto.resumoAplicar') : t('pronto.resumoDesfazer'))) + '</p>';
+  $('#pronto-resumo').innerHTML = '<p>' + esc(f.comErro ? t('pronto.erros', { n: f.erros }) : (estado.modo === 'aplicar' ? t('pronto.resumoAplicar') : t('pronto.resumoDesfazer'))) + '</p>'
+    + (f.duracao ? '<p class="pequeno">' + esc(t('pronto.duracao', { t: formatarTempo(f.duracao) })) + '</p>' : '');
 }
 
 // ---------- Idioma ----------
@@ -237,6 +271,7 @@ function trocarIdioma(novo) {
   else $('#compat').textContent = estado.compat ? t('compat.' + estado.compat.chave) : t('pc.lendo');
   if (estado.tela === 'revisao') montarRevisao();
   document.querySelectorAll('#lista-etapas li').forEach((li) => { li.textContent = tEtapa(li.dataset.chave, li.dataset.nome); if (li.className === 'pulou') li.title = t('apl.jaAplicado'); });
+  atualizarProgresso();
   if (estado.etapa) { $('#etapa-atual').textContent = tEtapa(estado.etapa.chave, estado.etapa.nome); $('#contagem').textContent = t('apl.contagem', { n: estado.etapa.n, t: estado.etapa.total }); }
   mostrarFim();
 }

@@ -225,7 +225,7 @@ foreach ($p in 'C:\Windows\Minidump','C:\Windows\LiveKernelReports','C:\ProgramD
   Get-ChildItem $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
 Remove-Item 'C:\Windows\MEMORY.DMP' -Force -ErrorAction SilentlyContinue
 Delete-DeliveryOptimizationCache -Force -ErrorAction SilentlyContinue
-Get-ChildItem $env:TEMP -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+Get-ChildItem $env:TEMP -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-24) -and $_.FullName -notlike '*XPC Booster OS*' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue   # so temporarios com mais de 24 h
 Log ("  [101] dumps, relatorios de erro, cache de miniaturas, cache de entrega e logs CBS limpos: {0:N2} GB" -f (((Get-PSDrive C).Free - $antes)/1GB))
 Salvar
 

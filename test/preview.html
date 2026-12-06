@@ -104,9 +104,17 @@
   <!-- 6. APLICANDO -->
   <section class="tela oculto" id="tela-aplicando">
     <h1 class="titulo" id="aplicando-titulo">Otimizando o Windows</h1>
-    <div class="etapa-atual" id="etapa-atual">Preparando...</div>
-    <div class="barra"><div id="barra"></div></div>
-    <div class="contagem" id="contagem"></div>
+    <div class="painel-prog">
+      <div class="prog-topo">
+        <div class="giro" id="giro"></div>
+        <div class="prog-nome"><div class="etapa-atual" id="etapa-atual">Preparando...</div><div class="contagem" id="contagem"></div></div>
+        <div class="pct" id="pct">0%</div>
+      </div>
+      <div class="barra"><div id="barra"></div></div>
+      <div class="prog-info"><span id="tempo"></span><span id="restante"></span></div>
+      <div class="acao-atual" id="acao-atual"></div>
+      <div class="vivo" id="vivo"></div>
+    </div>
     <ol class="lista-etapas" id="lista-etapas"></ol>
     <details class="log" open><summary data-i18n="apl.detalhes">Detalhes</summary><pre id="log"></pre></details>
   </section>
@@ -254,6 +262,6 @@ function lerLinha(l) {
 
 
 window.__CAT = { OPCOES, PROGRAMAS, NAVEGADORES, PROGRAMAS_PADRAO, padrao, validar, compatibilidade, lerLinha };
-</script><script src="mock-api.js"></script><script src="../renderer/i18n.js"></script><script src="../renderer/app.js"></script>
+</script><script src="mock-api.js"></script><script src="../renderer/i18n.js"></script><script src="../renderer/progresso.js"></script><script src="../renderer/app.js"></script>
 </body>
 </html>

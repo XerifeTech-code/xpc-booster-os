@@ -95,4 +95,37 @@ t('traduções completas (pt-BR, en, es)', () => {
   }
 });
 
+t('progresso em tempo real', () => {
+  const P = require('../renderer/progresso');
+  const fs = require('fs'); const path = require('path');
+  // o plano da tela tem que bater com a ordem e os filtros do motor
+  const motor = fs.readFileSync(path.join(__dirname, '..', 'motor', 'executar.ps1'), 'utf8');
+  const ordemMotor = [...motor.matchAll(/n = '(\w+)'/g)].map((m) => m[1]);
+  const tudo = { ...o.padrao(), defender: 'desligar', edge: 'remover' };
+  assert.deepStrictEqual(P.planoEtapas(tudo), ordemMotor);
+  const pouco = { ...o.padrao(), pontoRestauracao: false, papelParede: false, windowsUpdate: 'normal', programas: [] };
+  assert.deepStrictEqual(P.planoEtapas(pouco), ['extras', 'rodada1', 'rodada2', 'rodada3', 'rodada4', 'rodada5', 'rodada5b']);
+  // anda sozinho dentro da etapa, nunca volta, nunca chega a 100% antes do fim
+  const op = o.padrao(); const plano = P.planoEtapas(op);
+  let agora = 0; const pr = P.novoProgresso(op, agora);
+  let ultimo = 0;
+  plano.forEach((k, i) => {
+    P.aoEtapa(pr, { n: i + 1, total: plano.length }, agora);
+    for (let s = 0; s < 10; s++) { agora += 30000; const c = P.calcular(pr, agora); assert.ok(c.frac >= ultimo && c.frac < 1, k + ' ' + c.frac); ultimo = c.frac; }
+    P.aoFim(pr, { n: i + 1 }, agora);
+  });
+  const final = P.calcular(pr, agora).frac;
+  assert.ok(final >= ultimo && final > 0.95 && final < 1, 'perto do fim: ' + final);
+  assert.ok(P.calcular(pr, agora).restante !== null);
+  pr.acabou = true; assert.strictEqual(P.calcular(pr, agora).frac, 1);
+  // programas: avança pelo [i/N] do log
+  const op2 = { ...o.padrao(), programas: ['A.A', 'B.B', 'C.C', 'D.D'] };
+  const pr2 = P.novoProgresso(op2, 0); const pl2 = P.planoEtapas(op2);
+  for (let i = 1; i < pl2.length; i++) { P.aoEtapa(pr2, { n: i, total: pl2.length }, 0); P.aoFim(pr2, { n: i }, 0); }
+  P.aoEtapa(pr2, { n: pl2.length, total: pl2.length }, 0);
+  P.aoLog(pr2, '[10:00:00] [3/4] Instalando C.C ...', 1000);
+  const a = P.calcular(pr2, 1000).frac; assert.ok(a > 0.5 && a < 1, 'programas ' + a);
+  assert.strictEqual(P.formatarTempo(125), '02:05');
+});
+
 console.log(`\n${n} testes ok`);

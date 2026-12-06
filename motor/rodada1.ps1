@@ -129,7 +129,7 @@ Log "Backup salvo em $bkArq"
 
 # 7. LIMPEZA
 $antes = (Get-PSDrive C).Free
-foreach ($t in $env:TEMP, 'C:\Windows\Temp') { Get-ChildItem $t -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
+foreach ($t in $env:TEMP, 'C:\Windows\Temp') { Get-ChildItem $t -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-24) -and $_.FullName -notlike '*XPC Booster OS*' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }   # so temporarios com mais de 24 h: a versao portatil roda de dentro do TEMP
 Stop-Service wuauserv, bits -Force -ErrorAction SilentlyContinue
 Get-ChildItem 'C:\Windows\SoftwareDistribution\Download' -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 Start-Service wuauserv -ErrorAction SilentlyContinue

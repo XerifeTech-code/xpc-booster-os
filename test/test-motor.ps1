@@ -10,6 +10,8 @@ foreach ($f in Get-ChildItem "$m\*.ps1") {
   if (([IO.File]::ReadAllBytes($f.FullName) | Where-Object { $_ -gt 127 }).Count) { Falha "$($f.Name) tem caractere nao-ASCII (PowerShell 5.1 le errado)" }
   $t = Get-Content $f.FullName -Raw
   if ($t -match 'XerifeOtimizacao|Xerife Ponte|PC Sonnet') { Falha "$($f.Name) ainda cita o PC de teste" }
+  # trava: a versao portatil roda de dentro do TEMP; limpar o TEMP so com filtro de idade
+  foreach ($l in ($t -split "`n") | Where-Object { $_ -match 'env:TEMP|Windows\\Temp' -and $_ -match 'Remove-Item\s' }) { if ($l -notmatch 'AddHours') { Falha "$($f.Name) limpa o TEMP sem filtro de idade: $($l.Trim())" } }
 }
 $exec = Get-Content "$m\executar.ps1" -Raw
 $etapas = [regex]::Matches($exec, "n = '(\w+)'") | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -ne 'ponto' }

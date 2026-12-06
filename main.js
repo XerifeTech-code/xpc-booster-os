@@ -34,9 +34,20 @@ function criarJanela() {
   });
 }
 
-function ps(script, args, aoLinha) {
+// A versão portátil roda de dentro do %TEMP%, que a otimização limpa. Por isso aplicar/desfazer
+// rodam de uma cópia do motor em C:\ProgramData\XPC Booster OS\motor.
+function motorSeguro() {
+  const destino = path.join(PASTA_DADOS, 'motor');
+  try {
+    fs.mkdirSync(destino, { recursive: true });
+    for (const f of fs.readdirSync(PASTA_MOTOR)) if (f.endsWith('.ps1')) fs.copyFileSync(path.join(PASTA_MOTOR, f), path.join(destino, f));
+    return destino;
+  } catch (_) { return PASTA_MOTOR; }
+}
+
+function ps(script, args, aoLinha, pasta) {
   return new Promise((resolve) => {
-    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(PASTA_MOTOR, script), ...args], { windowsHide: true });
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(pasta || PASTA_MOTOR, script), ...args], { windowsHide: true });
     let resto = '', tudo = '';
     p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8');
     const tratar = (d) => {
@@ -67,7 +78,7 @@ async function executar(script, args, canal) {
   if (rodando) return { ok: false, erro: 'Já existe uma tarefa rodando.' };
   rodando = script;
   const envia = (l) => { if (janela && !janela.isDestroyed()) janela.webContents.send(canal, opc.lerLinha(l)); };
-  try { return await ps(script, args, envia); } finally { rodando = null; }
+  try { return await ps(script, args, envia, motorSeguro()); } finally { rodando = null; }
 }
 
 ipcMain.handle('aplicar', async (_e, entrada) => {
@@ -93,6 +104,12 @@ ipcMain.handle('abrir', (_e, alvo) => {
   };
   if (permitidos[alvo]) shell.openExternal(permitidos[alvo]);
   else if (alvo === 'logs') shell.openPath(PASTA_DADOS);
+});
+
+// progresso no ícone da barra de tarefas do Windows (-1 = some)
+ipcMain.on('barra-tarefas', (_e, f) => {
+  const v = Number(f);
+  if (janela && !janela.isDestroyed() && Number.isFinite(v)) janela.setProgressBar(v < 0 ? -1 : Math.min(1, Math.max(0, v)));
 });
 
 ipcMain.handle('reiniciar', () => {

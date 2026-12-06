@@ -40,9 +40,16 @@ foreach ($e in $etapas) {
     } catch { "Ponto de restauracao nao criado: $($_.Exception.Message)"; $cod = 2 }
   } else {
     $arq = Join-Path $PSScriptRoot "$($e.n).ps1"
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $arq 2>&1 | ForEach-Object { "$_" }
-    $cod = $LASTEXITCODE
+    if (-not (Test-Path -LiteralPath $arq)) { "ERRO: script da etapa nao encontrado: $arq"; $cod = 2 }
+    else {
+      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $arq 2>&1 | ForEach-Object { "$_" }
+      $cod = $LASTEXITCODE
+    }
   }
   "##FIM|$i|$cod"
 }
+# reabre o Explorer para o visual novo (tema, barra, menus) aparecer ja, antes de reiniciar
+Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
 "XPC Booster OS - fim $(Get-Date -f 'HH:mm'). Reinicie o PC para valer tudo."

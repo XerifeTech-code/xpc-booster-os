@@ -124,3 +124,26 @@ main { flex: 1; overflow-y: auto; padding: 28px 36px 30px; }
 .idioma { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 12px; color: var(--fraco); }
 .idioma select { flex: 1; max-width: 150px; background: var(--painel2); color: var(--texto); border: 1px solid var(--borda); border-radius: 7px; padding: 5px 8px; font: inherit; font-size: 13px; cursor: pointer; }
 .idioma select:focus { outline: 1px solid var(--ciano); }
+/* painel de progresso em tempo real */
+.painel-prog { background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 0 30px #22e1ff10; }
+.prog-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.prog-nome { flex: 1; min-width: 0; }
+.prog-nome .etapa-atual { margin: 0; }
+.prog-nome .contagem { margin: 2px 0 0; }
+.pct { font: 400 38px 'Tech', 'Bahnschrift', monospace; color: var(--ciano); text-shadow: 0 0 16px #22e1ff66; min-width: 110px; text-align: right; }
+.giro { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 3px solid #22e1ff22; border-top-color: var(--ciano); border-right-color: var(--verde); animation: girar .9s linear infinite; }
+.giro.parado { animation: none; border-color: var(--verde); }
+@keyframes girar { to { transform: rotate(360deg); } }
+.painel-prog .barra { height: 20px; border-radius: 10px; }
+.painel-prog .barra div { transition: width .5s linear; background-image: linear-gradient(90deg, var(--ciano), var(--verde)), repeating-linear-gradient(45deg, #ffffff22 0 10px, transparent 10px 20px); background-blend-mode: overlay; background-size: 100% 100%, 28px 28px; animation: listras 1s linear infinite; }
+.painel-prog .barra div.fim { animation: none; }
+@keyframes listras { to { background-position: 0 0, 28px 0; } }
+.prog-info { display: flex; justify-content: space-between; gap: 12px; color: var(--fraco); font-size: 13px; margin-top: 8px; }
+.prog-info b { color: var(--texto); }
+.acao-atual { margin-top: 12px; padding: 9px 12px; border-radius: 9px; background: #04080e; border: 1px solid var(--borda); font: 12.5px/1.4 Consolas, monospace; color: #9fb4cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acao-atual:empty { display: none; }
+.vivo { margin-top: 8px; font-size: 12.5px; color: var(--verde); display: flex; align-items: center; gap: 8px; }
+.vivo::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: pulsar 1.2s ease-in-out infinite; }
+.vivo.lento { color: var(--amarelo); }
+.vivo:empty { display: none; }
+@keyframes pulsar { 50% { opacity: .25; } }

@@ -51,7 +51,7 @@ Os números variam de PC para PC (drivers, programas instalados, antivírus etc.
 | **3. Opções** | Já vem marcado na **otimização máxima**. Você só muda o que quiser (veja a lista abaixo). |
 | **4. Programas** | Escolha programas básicos para instalar pelo **winget** (navegadores, DirectX, LibreOffice, VLC...). |
 | **5. Revisão** | Resumo de tudo antes de aplicar, com alertas (ex.: Defender desligado, Edge removido). |
-| **6. Aplicando** | Barra de progresso, lista de etapas e log detalhado em tempo real. |
+| **6. Aplicando** | Painel de progresso **em tempo real**: porcentagem que anda sozinha, barra animada, tempo decorrido e tempo restante, a ação que está sendo feita agora, aviso "Trabalhando agora" (e aviso amarelo se uma etapa longa ficar muito tempo sem mensagem), lista de etapas e log completo. O progresso aparece também no ícone da barra de tarefas. |
 | **7. Pronto** | Botão para reiniciar (necessário para valer tudo), ver logs e backups. |
 
 Abrindo o programa de novo depois de aplicar, aparece o botão **Desfazer tudo**.

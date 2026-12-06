@@ -1,9 +1,14 @@
 ## XPC Booster OS {versao}
 
-**Novo: interface em português, inglês e espanhol.** O programa escolhe sozinho pelo idioma do Windows e você troca no seletor da barra lateral, sem perder as opções marcadas. O instalador também está nos 3 idiomas, com o termo de uso traduzido.
+### Novidades
+- **Progresso em tempo real** ao aplicar: porcentagem que anda sozinha, barra animada, tempo decorrido e restante, a ação que está sendo feita agora e o aviso "Trabalhando agora" (amarelo quando uma etapa longa fica sem mensagem, para você saber que não travou). O progresso aparece também no ícone da barra de tarefas.
+- **Correção importante (versão portátil):** a limpeza de temporários apagava os próprios scripts do programa, que a versão portátil roda de dentro do `%TEMP%`. Resultado: só o papel de parede e o tema eram aplicados. Agora o motor roda de uma cópia em `C:\ProgramData\XPC Booster OS\motor` e a limpeza só apaga temporários com mais de 24 horas. Se você usou a 1.0/1.1 portátil, é só rodar a 1.2.0: as etapas que já foram aplicadas são puladas e o resto é aplicado.
+- A tela "Aplicando" agora aparece assim que você clica em **Aplicar otimização** (antes ficava parada na Revisão).
+- Tema escuro aplicado na hora e o Explorer é reaberto no fim, para o visual novo aparecer antes de reiniciar.
+- Interface em português, inglês e espanhol (desde a 1.1.0).
 
-*New: English and Spanish interface (auto-detected from Windows, switchable in the sidebar). Installer and terms of use translated too.*
-*Nuevo: interfaz en inglés y español (detecta el idioma de Windows y se cambia en la barra lateral). Instalador y términos de uso traducidos.*
+*English: real-time progress panel; fixed the portable version deleting its own scripts during the temp cleanup.*
+*Español: panel de progreso en tiempo real; corregida la versión portátil que borraba sus propios scripts al limpiar los temporales.*
 
 ### Downloads
 - **XPC-Booster-OS-Instalador.exe** — instala com atalho na área de trabalho e no menu Iniciar.

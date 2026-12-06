@@ -57,6 +57,10 @@ const I18N = {
       'toast.reiniciando': 'O PC vai reiniciar em 10 segundos.',
       'toast.fechar': 'Espere terminar antes de fechar: interromper no meio pode deixar o Windows pela metade.',
       'etapa.desfazendo': 'Desfazendo: {e}',
+      'apl.tempo': 'Tempo: {t}', 'apl.restante': 'Faltam {t}', 'apl.calculando': 'Calculando o tempo restante...', 'apl.quaseLa': 'Falta menos de 1 minuto',
+      'apl.ativo': 'Trabalhando agora', 'apl.vivo': 'Trabalhando · última mensagem há {s} s',
+      'apl.demorado': 'Etapa longa: o Windows está trabalhando há {s} s sem mensagem. Isso é normal aqui, não desligue o PC.',
+      'pronto.duracao': 'Tempo total: {t}',
     },
     etapas: {
       ponto: 'Ponto de restauração', extras: 'Tema escuro e extras', papel: 'Papéis de parede XPC Booster OS',
@@ -122,6 +126,10 @@ const I18N = {
       'toast.reiniciando': 'The PC will restart in 10 seconds.',
       'toast.fechar': 'Wait until it finishes before closing: stopping halfway may leave Windows half done.',
       'etapa.desfazendo': 'Undoing: {e}',
+      'apl.tempo': 'Elapsed: {t}', 'apl.restante': '{t} left', 'apl.calculando': 'Estimating time left...', 'apl.quaseLa': 'Less than 1 minute left',
+      'apl.ativo': 'Working now', 'apl.vivo': 'Working · last message {s} s ago',
+      'apl.demorado': 'Long step: Windows has been working for {s} s without a message. This is normal here, do not turn off the PC.',
+      'pronto.duracao': 'Total time: {t}',
     },
     etapas: {
       ponto: 'Restore point', extras: 'Dark theme and extras', papel: 'XPC Booster OS wallpapers',
@@ -216,6 +224,10 @@ const I18N = {
       'toast.reiniciando': 'El PC se reiniciará en 10 segundos.',
       'toast.fechar': 'Espera a que termine antes de cerrar: interrumpir a mitad puede dejar Windows a medias.',
       'etapa.desfazendo': 'Deshaciendo: {e}',
+      'apl.tempo': 'Tiempo: {t}', 'apl.restante': 'Faltan {t}', 'apl.calculando': 'Calculando el tiempo restante...', 'apl.quaseLa': 'Falta menos de 1 minuto',
+      'apl.ativo': 'Trabajando ahora', 'apl.vivo': 'Trabajando · último mensaje hace {s} s',
+      'apl.demorado': 'Paso largo: Windows lleva {s} s trabajando sin mensajes. Es normal aquí, no apagues el PC.',
+      'pronto.duracao': 'Tiempo total: {t}',
     },
     etapas: {
       ponto: 'Punto de restauración', extras: 'Tema oscuro y extras', papel: 'Fondos de pantalla XPC Booster OS',
