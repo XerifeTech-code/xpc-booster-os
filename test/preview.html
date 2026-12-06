@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XPC Booster OS</title>
+<link rel="stylesheet" href="../renderer/style.css">
+</head>
+<body>
+<aside class="lateral">
+  <div class="marca">
+    <img class="logo-img" src="../renderer/img/icone.png" alt="">
+    <div><div class="nome">XPC BOOSTER <b>OS</b></div><div class="sub">Windows leve de verdade</div></div>
+  </div>
+  <ol class="passos" id="passos">
+    <li data-passo="aviso">Aviso</li>
+    <li data-passo="pc">Seu PC</li>
+    <li data-passo="opcoes">Opções</li>
+    <li data-passo="programas">Programas</li>
+    <li data-passo="revisao">Revisão</li>
+    <li data-passo="aplicando">Aplicando</li>
+    <li data-passo="pronto">Pronto</li>
+  </ol>
+  <div class="rodape">
+    <div class="credito">Criado por <b>Xerife Tech</b></div>
+    <button class="link" data-abrir="canal">youtube.com/@xerifetech</button>
+    <div class="versao" id="versao"></div>
+  </div>
+</aside>
+
+<main>
+  <!-- 1. AVISO -->
+  <section class="tela" id="tela-aviso">
+    <div class="hero">
+      <div class="hero-txt">
+        <h1>XPC BOOSTER <span>OS</span></h1>
+        <p>Deixa o Windows 10 e 11 tão leve quanto o Windows 7, sem perder o visual do Windows 11. Centenas de ajustes testados em um PC fraco de verdade.</p>
+      </div>
+    </div>
+    <div class="cartao alerta">
+      <h2>Antes de começar</h2>
+      <ul>
+        <li><b>Testado no Windows 11 26H2</b> (build 26300). Também roda no Windows 10 22H2 e em outras versões do Windows 11, mas só a 26H2 foi testada de ponta a ponta.</li>
+        <li>Esta é uma <b>otimização máxima</b>: remove aplicativos, desliga serviços, tarefas agendadas, telemetria e recursos que a maioria das pessoas não usa.</li>
+        <li>Tudo tem <b>backup</b> e pode ser desfeito pelo botão "Desfazer tudo". Apps removidos voltam pela Loja ou pelo winget.</li>
+        <li>Algumas coisas não têm volta: limpeza profunda do Windows, arquivos temporários apagados e o Smart App Control, se você desligar.</li>
+      </ul>
+    </div>
+    <div class="cartao termo">
+      <h2>Termo de uso</h2>
+      <p>O XPC Booster OS mexe em configurações profundas do Windows. <b>Use por sua conta e risco.</b> A Xerife Tech não se responsabiliza por perda de dados, falhas, programas que deixem de funcionar ou qualquer outro problema causado pelo uso deste programa. Faça backup dos seus arquivos importantes antes de continuar.</p>
+      <label class="aceite"><input type="checkbox" id="aceito"> Li o aviso e aceito usar por minha conta e risco</label>
+    </div>
+    <div class="estado-aplicado oculto" id="ja-aplicado">
+      <div><b>O XPC Booster OS já foi aplicado neste PC</b> <span id="ja-aplicado-data"></span>. Você pode aplicar de novo (só as etapas que faltam) ou desfazer tudo.</div>
+      <button class="sec" id="btn-desfazer">Desfazer tudo</button>
+    </div>
+    <div class="acoes"><button class="pri" id="btn-comecar" disabled>Começar</button></div>
+  </section>
+
+  <!-- 2. SEU PC -->
+  <section class="tela oculto" id="tela-pc">
+    <h1 class="titulo">Seu PC</h1>
+    <div class="compat" id="compat">Lendo o seu PC...</div>
+    <div class="grade-info" id="info"></div>
+    <div class="acoes"><button class="sec" data-ir="aviso">Voltar</button><button class="pri" id="btn-pc-ok" disabled>Escolher opções</button></div>
+  </section>
+
+  <!-- 3. OPCOES -->
+  <section class="tela oculto" id="tela-opcoes">
+    <h1 class="titulo">Opções</h1>
+    <p class="explica">Já vem marcado na <b>otimização máxima</b>. Mude só o que quiser. O resto (centenas de ajustes de serviços, tarefas, registro, energia, memória, disco, rede e privacidade) é aplicado sempre.</p>
+    <div id="opcoes"></div>
+    <div class="acoes"><button class="sec" data-ir="pc">Voltar</button><button class="pri" data-ir="programas">Programas</button></div>
+  </section>
+
+  <!-- 4. PROGRAMAS -->
+  <section class="tela oculto" id="tela-programas">
+    <h1 class="titulo">Programas para instalar</h1>
+    <p class="explica">Opcional. Instalados pelo winget, direto dos sites oficiais, no fim da otimização. Precisa de internet.</p>
+    <div class="linha-botoes"><button class="mini" id="prog-nenhum">Desmarcar todos</button><button class="mini" id="prog-padrao">Sugestão</button></div>
+    <div id="programas"></div>
+    <div class="acoes"><button class="sec" data-ir="opcoes">Voltar</button><button class="pri" data-ir="revisao">Revisar</button></div>
+  </section>
+
+  <!-- 5. REVISAO -->
+  <section class="tela oculto" id="tela-revisao">
+    <h1 class="titulo">Revisão</h1>
+    <div id="revisao"></div>
+    <div class="cartao alerta oculto" id="adulteracao">
+      <h2>Falta 1 passo para desligar o Defender</h2>
+      <p>O Windows não deixa nenhum programa desligar o antivírus enquanto a <b>Proteção contra Adulteração</b> estiver ligada. Abra a tela abaixo, desligue essa opção e volte aqui.</p>
+      <div class="linha-botoes"><button class="sec" data-abrir="adulteracao">Abrir Segurança do Windows</button><button class="sec" id="btn-reverificar">Já desliguei, verificar</button></div>
+      <p class="pequeno" id="adulteracao-estado"></p>
+    </div>
+    <div class="cartao">
+      <p>Vai levar de <b>10 a 40 minutos</b> (a limpeza profunda e os programas são as partes mais demoradas). O PC pode piscar a tela e a barra de tarefas pode sumir por alguns segundos. <b>Não desligue o PC</b> durante o processo.</p>
+    </div>
+    <div class="acoes"><button class="sec" data-ir="programas">Voltar</button><button class="pri grande" id="btn-aplicar">Aplicar otimização</button></div>
+  </section>
+
+  <!-- 6. APLICANDO -->
+  <section class="tela oculto" id="tela-aplicando">
+    <h1 class="titulo" id="aplicando-titulo">Otimizando o Windows</h1>
+    <div class="etapa-atual" id="etapa-atual">Preparando...</div>
+    <div class="barra"><div id="barra"></div></div>
+    <div class="contagem" id="contagem"></div>
+    <ol class="lista-etapas" id="lista-etapas"></ol>
+    <details class="log" open><summary>Detalhes</summary><pre id="log"></pre></details>
+  </section>
+
+  <!-- 7. PRONTO -->
+  <section class="tela oculto" id="tela-pronto">
+    <h1 class="titulo" id="pronto-titulo">Pronto!</h1>
+    <div class="cartao" id="pronto-resumo"></div>
+    <div class="cartao">
+      <p><b>Reinicie o PC</b> para valer tudo (serviços, svchost, boot e hibernação só mudam depois de reiniciar).</p>
+      <div class="linha-botoes"><button class="pri" id="btn-reiniciar">Reiniciar agora</button><button class="sec" data-abrir="logs">Ver logs e backups</button><button class="sec" data-ir="aviso">Início</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast oculto" id="toast"></div>
+<script>
+// Catálogo de opções e programas do XPC Booster OS (lógica pura, testável sem Electron).
+
+const OPCOES = [
+  { grupo: 'Segurança', itens: [
+    { id: 'pontoRestauracao', tipo: 'liga', titulo: 'Criar ponto de restauração antes', desc: 'Liga a Restauração do Sistema no disco do Windows e cria um ponto "XPC Booster OS - antes de otimizar".', padrao: true },
+    { id: 'defender', tipo: 'escolha', titulo: 'Microsoft Defender (antivírus)', padrao: 'manter', escolhas: [
+      { valor: 'manter', rotulo: 'Manter ligado (versão leve)', desc: 'Varredura só com o PC ocioso, 20% de CPU no máximo, sem escanear .zip na varredura. A proteção continua.' },
+      { valor: 'desligar', rotulo: 'Desligar', desc: 'Máximo desempenho (economiza ~300 MB e o pico do boot). Seu PC fica SEM antivírus. Você precisa desligar a Proteção contra Adulteração antes.' },
+    ] },
+    { id: 'smartAppControlOff', tipo: 'liga', titulo: 'Desligar o Smart App Control', desc: 'Para de consultar a internet a cada programa aberto. Atenção: o Windows só deixa religar reinstalando.', padrao: false, so: { defender: 'desligar' } },
+  ] },
+  { grupo: 'Windows Update', itens: [
+    { id: 'windowsUpdate', tipo: 'escolha', titulo: 'Atualizações', padrao: 'seguranca', escolhas: [
+      { valor: 'seguranca', rotulo: 'Só segurança', desc: 'Recebe a atualização mensal de segurança e o antivírus. Sem atualização de versão (fica na versão atual), sem drivers, sem prévias e sem conteúdo opcional.' },
+      { valor: 'normal', rotulo: 'Normal do Windows', desc: 'Só adia as atualizações de versão por 1 ano e não reinicia com você usando o PC.' },
+    ] },
+  ] },
+  { grupo: 'Aparência', itens: [
+    { id: 'papelParede', tipo: 'liga', titulo: 'Papéis de parede XPC Booster OS', desc: '6 papéis de parede 4K (um aplicado, os outros no seletor do Windows) e a mesma imagem na tela de bloqueio.', padrao: true },
+    { id: 'identidade', tipo: 'liga', titulo: 'Cor ciano e "XPC Booster OS" em Sobre', desc: 'Cor de destaque ciano e o nome XPC Booster OS em Configurações > Sistema > Sobre.', padrao: true },
+    { id: 'temaEscuro', tipo: 'liga', titulo: 'Tema escuro', desc: 'Windows e apps no modo escuro.', padrao: true },
+    { id: 'menuClassico', tipo: 'liga', titulo: 'Menu do clique direito clássico', desc: 'Menu completo e instantâneo, sem o "Mostrar mais opções" (só Windows 11).', padrao: true },
+  ] },
+  { grupo: 'Aplicativos', itens: [
+    { id: 'manterLoja', tipo: 'liga', titulo: 'Manter a Microsoft Store', desc: 'Desligado = a Loja é removida. O winget continua funcionando para instalar programas.', padrao: true },
+    { id: 'manterBasicos', tipo: 'liga', titulo: 'Manter apps básicos', desc: 'Calculadora, Bloco de Notas, Paint, Captura de Tela, Fotos e Terminal. Desligado = sai tudo (fica só a Loja).', padrao: true },
+    { id: 'edge', tipo: 'escolha', titulo: 'Microsoft Edge', padrao: 'debloat', escolhas: [
+      { valor: 'debloat', rotulo: 'Manter com debloat', desc: 'Sem inicializar com o Windows, sem segundo plano, sem barra lateral, compras, Rewards, Copilot e notícias. Modo eficiência e abas dormindo.' },
+      { valor: 'remover', rotulo: 'Remover', desc: 'Desinstala o Edge (o WebView2 fica, o Windows precisa dele). Escolha outro navegador na lista de programas.' },
+    ] },
+  ] },
+  { grupo: 'Sistema', itens: [
+    { id: 'hibernacaoOff', tipo: 'liga', titulo: 'Desligar hibernação e inicialização rápida', desc: 'Boot limpo todo dia e alguns GB de volta no disco. Só em PC sem bateria (notebook fica como está).', padrao: true },
+    { id: 'limpezaProfunda', tipo: 'liga', titulo: 'Limpeza profunda do Windows (ResetBase)', desc: 'Libera espaço das atualizações antigas. Demora vários minutos e as atualizações antigas não podem mais ser desinstaladas.', padrao: true },
+  ] },
+];
+
+const PROGRAMAS = [
+  { grupo: 'Navegadores', itens: [
+    { id: 'Google.Chrome', nome: 'Google Chrome' },
+    { id: 'Mozilla.Firefox.pt-BR', nome: 'Mozilla Firefox' },
+    { id: 'Brave.Brave', nome: 'Brave' },
+    { id: 'Opera.Opera', nome: 'Opera' },
+  ] },
+  { grupo: 'Essenciais para jogos e programas', itens: [
+    { id: 'Microsoft.DirectX', nome: 'DirectX (bibliotecas antigas)' },
+    { id: 'Microsoft.VCRedist.2015+.x64', nome: 'Visual C++ 2015-2022 (64 bits)' },
+    { id: 'Microsoft.VCRedist.2015+.x86', nome: 'Visual C++ 2015-2022 (32 bits)' },
+    { id: 'Microsoft.DotNet.DesktopRuntime.8', nome: '.NET Desktop Runtime 8' },
+    { id: 'Microsoft.XNARedist', nome: 'XNA Framework' },
+    { id: 'Oracle.JavaRuntimeEnvironment', nome: 'Java' },
+  ] },
+  { grupo: 'Escritório', itens: [
+    { id: 'TheDocumentFoundation.LibreOffice', nome: 'LibreOffice' },
+    { id: 'Apache.OpenOffice', nome: 'Apache OpenOffice' },
+    { id: 'SumatraPDF.SumatraPDF', nome: 'Sumatra PDF (leitor leve)' },
+    { id: 'Notepad++.Notepad++', nome: 'Notepad++' },
+  ] },
+  { grupo: 'Mídia', itens: [
+    { id: 'VideoLAN.VLC', nome: 'VLC' },
+    { id: 'CodecGuide.K-LiteCodecPack.Standard', nome: 'K-Lite Codec Pack' },
+  ] },
+  { grupo: 'Utilitários', itens: [
+    { id: '7zip.7zip', nome: '7-Zip' },
+    { id: 'RARLab.WinRAR', nome: 'WinRAR' },
+    { id: 'AnyDesk.AnyDesk', nome: 'AnyDesk' },
+    { id: 'qBittorrent.qBittorrent', nome: 'qBittorrent' },
+  ] },
+  { grupo: 'Jogos e conversa', itens: [
+    { id: 'Valve.Steam', nome: 'Steam' },
+    { id: 'Discord.Discord', nome: 'Discord' },
+  ] },
+];
+
+const NAVEGADORES = PROGRAMAS[0].itens.map((p) => p.id);
+const PROGRAMAS_PADRAO = ['Microsoft.DirectX', 'Microsoft.VCRedist.2015+.x64', 'Microsoft.VCRedist.2015+.x86', 'VideoLAN.VLC', '7zip.7zip'];
+
+function todosItens() { return OPCOES.flatMap((g) => g.itens); }
+function idsProgramas() { return PROGRAMAS.flatMap((g) => g.itens.map((p) => p.id)); }
+
+function padrao() {
+  const o = {};
+  for (const it of todosItens()) o[it.id] = it.padrao;
+  o.programas = [...PROGRAMAS_PADRAO];
+  return o;
+}
+
+// Normaliza o que veio da tela: só chaves conhecidas, valores válidos, regras entre opções.
+function validar(entrada) {
+  const o = padrao();
+  const avisos = [];
+  const e = entrada && typeof entrada === 'object' ? entrada : {};
+  for (const it of todosItens()) {
+    if (!(it.id in e)) continue;
+    if (it.tipo === 'liga') o[it.id] = e[it.id] === true;
+    else if (it.escolhas.some((c) => c.valor === e[it.id])) o[it.id] = e[it.id];
+  }
+  const validos = new Set(idsProgramas());
+  if (Array.isArray(e.programas)) o.programas = [...new Set(e.programas.filter((p) => validos.has(p)))];
+  for (const it of todosItens()) {
+    if (it.so) for (const [k, v] of Object.entries(it.so)) if (o[k] !== v && o[it.id] === true) o[it.id] = false;
+  }
+  if (o.edge === 'remover' && !o.programas.some((p) => NAVEGADORES.includes(p))) {
+    o.programas.unshift('Mozilla.Firefox.pt-BR');
+    avisos.push('Edge será removido: o Firefox foi incluído para o PC não ficar sem navegador.');
+  }
+  return { opcoes: o, avisos };
+}
+
+// Compatibilidade: 'testado' (26H2), 'ok' (Win10 22H2 / Win11 mais antigo), 'bloqueado'
+function compatibilidade(info) {
+  const b = Number(info && info.build) || 0;
+  if (b >= 26300) return { nivel: 'testado', texto: 'Testado nesta versão (Windows 11 26H2).' };
+  if (b >= 22000) return { nivel: 'ok', texto: 'Windows 11 anterior ao 26H2: deve funcionar, mas só o 26H2 foi testado.' };
+  if (b >= 19045) return { nivel: 'ok', texto: 'Windows 10 22H2: compatível, alguns itens do Windows 11 são pulados. Só o Windows 11 26H2 foi testado.' };
+  return { nivel: 'bloqueado', texto: 'Windows muito antigo. É preciso Windows 10 22H2 (build 19045) ou Windows 11.' };
+}
+
+// Interpreta uma linha do motor: etapa, fim de etapa ou log.
+function lerLinha(l) {
+  let m = /^##ETAPA\|(\d+)\|(\d+)\|(.*)$/.exec(l);
+  if (m) return { tipo: 'etapa', n: +m[1], total: +m[2], nome: m[3] };
+  m = /^##FIM\|(\d+)\|(-?\d*)$/.exec(l);
+  if (m) return { tipo: 'fim', n: +m[1], codigo: m[2] === '' ? 0 : +m[2] };
+  return { tipo: 'log', texto: l };
+}
+
+window.__CAT = { OPCOES, PROGRAMAS, NAVEGADORES, PROGRAMAS_PADRAO, padrao, validar, compatibilidade, lerLinha };
+
+</script><script src="mock-api.js"></script><script src="../renderer/app.js"></script>
+</body>
+</html>

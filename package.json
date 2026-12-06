@@ -1,0 +1,49 @@
+{
+  "name": "xpc-booster-os",
+  "version": "1.0.0",
+  "description": "XPC Booster OS - deixa o Windows 10/11 leve como o Windows 7",
+  "main": "main.js",
+  "author": "Xerife Tech",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test-opcoes.js && powershell -NoProfile -ExecutionPolicy Bypass -File test/test-motor.ps1",
+    "motor": "powershell -NoProfile -ExecutionPolicy Bypass -File gerar-motor.ps1",
+    "dist": "node build/limpar-dist.js && electron-builder --win nsis portable && node build/limpar-dist.js"
+  },
+  "build": {
+    "appId": "tech.xerife.xpcboosteros",
+    "productName": "XPC Booster OS",
+    "copyright": "© 2026 Xerife Tech",
+    "files": ["main.js", "preload.js", "src/**", "renderer/**", "assets/**"],
+    "extraResources": [
+      { "from": "motor", "to": "motor", "filter": ["*.ps1"] },
+      { "from": "papeis", "to": "papeis", "filter": ["*.png"] }
+    ],
+    "compression": "maximum",
+    "npmRebuild": false,
+    "directories": { "output": "dist" },
+    "win": {
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "shortcutName": "XPC Booster OS",
+      "license": "LICENCA.txt",
+      "artifactName": "XPC-Booster-OS-${version}-instalador.${ext}"
+    },
+    "portable": { "artifactName": "XPC-Booster-OS-${version}-portatil.${ext}", "requestExecutionLevel": "admin" }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
