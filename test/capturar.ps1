@@ -1,8 +1,9 @@
 # Tira prints das telas do programa (interface real + API falsa do test\mock-api.js) para README e artigo.
 # Saida: docs\tela-*.png (1280x800).
+param([int]$Largura = 1280, [int]$Altura = 800, [string]$Saida = '')
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot -Parent
-$docs = Join-Path $raiz 'docs'; New-Item -ItemType Directory -Force $docs | Out-Null
+$docs = if ($Saida) { $Saida } else { Join-Path $raiz 'docs' }; New-Item -ItemType Directory -Force $docs | Out-Null
 $base = Get-Content (Join-Path $PSScriptRoot 'preview.html') -Raw -Encoding UTF8
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 $perfil = Join-Path $env:TEMP 'xpcos-captura'
@@ -21,7 +22,7 @@ foreach ($k in $telas.Keys) {
   $arq = Join-Path $PSScriptRoot "_cap-$k.html"
   [IO.File]::WriteAllText($arq, $html, [Text.UTF8Encoding]::new($false))
   $png = Join-Path $docs "tela-$k.png"
-  Start-Process $edge -ArgumentList '--headless=new','--disable-gpu','--hide-scrollbars','--window-size=1280,800','--virtual-time-budget=5000','--allow-file-access-from-files',"--user-data-dir=`"$perfil`"","--screenshot=`"$png`"",("file:///" + $arq.Replace('\','/').Replace(' ','%20')) -Wait -WindowStyle Hidden
+  Start-Process $edge -ArgumentList '--headless=new','--disable-gpu','--hide-scrollbars',"--window-size=$Largura,$Altura",'--virtual-time-budget=5000','--allow-file-access-from-files',"--user-data-dir=`"$perfil`"","--screenshot=`"$png`"",("file:///" + $arq.Replace('\','/').Replace(' ','%20')) -Wait -WindowStyle Hidden
   Remove-Item $arq
   "$k -> $(if (Test-Path $png) { 'ok' } else { 'FALHOU' })"
 }
