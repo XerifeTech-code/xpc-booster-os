@@ -1,5 +1,5 @@
 # Orquestrador do XPC Booster OS: roda as etapas na ordem, cada uma com backup proprio.
-# Saida para o programa: "##ETAPA|n|total|nome", "##FIM|n|codigo", demais linhas = log.
+# Saida para o programa: "##ETAPA|n|total|nome|chave", "##FIM|n|codigo", demais linhas = log.
 param([Parameter(Mandatory)][string]$Opcoes)
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
@@ -30,7 +30,7 @@ $total = $etapas.Count; $i = 0
 "XPC Booster OS - inicio $(Get-Date -f 'dd/MM/yyyy HH:mm') | $((Get-CimInstance Win32_OperatingSystem).Caption) build $([Environment]::OSVersion.Version.Build)"
 foreach ($e in $etapas) {
   $i++
-  "##ETAPA|$i|$total|$($e.nome)"
+  "##ETAPA|$i|$total|$($e.nome)|$($e.n)"
   if ($e.n -eq 'ponto') {
     try {
       Enable-ComputerRestore -Drive "$env:SystemDrive\" -ErrorAction Stop

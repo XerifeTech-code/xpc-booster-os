@@ -4,7 +4,7 @@
 
 <p align="center"><b>Deixa o Windows 10 e 11 leve como o Windows 7 — sem perder o visual do Windows 11.</b><br>
 Otimização máxima em poucos cliques, com backup de cada ajuste e botão <b>Desfazer tudo</b>.<br>
-Grátis e em português. Criado por <a href="https://www.youtube.com/@xerifetech">Xerife Tech</a>.</p>
+Grátis, em <b>português, inglês e espanhol</b>. Criado por <a href="https://www.youtube.com/@xerifetech">Xerife Tech</a>.</p>
 
 <p align="center">
 <a href="https://github.com/XerifeTech-code/xpc-booster-os/releases/latest/download/XPC-Booster-OS-Instalador.exe"><b>⬇ Baixar o instalador</b></a> ·
@@ -55,6 +55,16 @@ Os números variam de PC para PC (drivers, programas instalados, antivírus etc.
 | **7. Pronto** | Botão para reiniciar (necessário para valer tudo), ver logs e backups. |
 
 Abrindo o programa de novo depois de aplicar, aparece o botão **Desfazer tudo**.
+
+## Idiomas / Languages / Idiomas
+
+A interface está em **Português (Brasil)**, **English** e **Español**. O programa escolhe sozinho pelo idioma do Windows e você troca a qualquer momento no seletor **Idioma** da barra lateral (sem perder as opções já marcadas). O instalador também fala os três idiomas, com o termo de uso traduzido.
+
+*The interface is available in English and Spanish too: it follows the Windows language and can be changed anytime in the sidebar. The installer and the terms of use are translated as well.*
+
+<table>
+<tr><td><img src="docs/tela-opcoes-en.png" alt="Options screen in English"></td><td><img src="docs/tela-revisao-es.png" alt="Pantalla de revisión en español"></td></tr>
+</table>
 
 <table>
 <tr><td><img src="docs/tela-pc.png" alt="Tela Seu PC"></td><td><img src="docs/tela-opcoes.png" alt="Tela de opções"></td></tr>
@@ -149,7 +159,7 @@ Electron + um motor em PowerShell.
 
 ```
 main.js / preload.js        janela, IPC, execução do motor como administrador
-renderer/                   interface (assistente em 7 telas)
+renderer/                   interface (assistente em 7 telas); renderer/i18n.js = textos em pt-BR, en e es
 src/opcoes.js               catálogo de opções e programas + validação (testável em Node)
 motor/executar.ps1          orquestrador: protocolo "##ETAPA|n|total|nome" e "##FIM|n|codigo"
 motor/rodada1..5b.ps1       pacote de otimização (gerado pelo gerar-motor.ps1 a partir das rodadas testadas)
@@ -160,7 +170,7 @@ test/                       testes da lógica, checagem estática do motor e pr�
 ```
 
 Compilar: `build.bat` (instala as dependências, roda os testes e gera `dist\XPC-Booster-OS-<versão>-instalador.exe` e `-portatil.exe`).
-Testes: `npm test` — 8 testes das opções + checagem de todos os scripts do motor (sintaxe, só ASCII, toda etapa tem desfazer, pacote de idioma e winget protegidos).
+Testes: `npm test` — 9 testes das opções e das traduções (toda chave existe nos 3 idiomas) + checagem de todos os scripts do motor (sintaxe, só ASCII, toda etapa tem desfazer, pacote de idioma e winget protegidos).
 
 ## Licença e créditos
 

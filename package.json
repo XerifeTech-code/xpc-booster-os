@@ -1,6 +1,6 @@
 {
   "name": "xpc-booster-os",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "XPC Booster OS - deixa o Windows 10/11 leve como o Windows 7",
   "main": "main.js",
   "author": "Xerife Tech",
@@ -37,7 +37,8 @@
       "createStartMenuShortcut": true,
       "runAfterFinish": true,
       "shortcutName": "XPC Booster OS",
-      "license": "LICENCA.txt",
+      "multiLanguageInstaller": true,
+      "installerLanguages": ["pt_BR", "en_US", "es_ES"],
       "artifactName": "XPC-Booster-OS-${version}-instalador.${ext}"
     },
     "portable": { "artifactName": "XPC-Booster-OS-${version}-portatil.${ext}", "requestExecutionLevel": "admin" }

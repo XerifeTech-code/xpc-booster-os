@@ -1,0 +1,19 @@
+﻿XPC Booster OS - Terms of use
+Created by Xerife Tech - youtube.com/@xerifetech
+
+NOTICE: tested on Windows 11 26H2 (build 26300). It also runs on Windows 10 22H2
+and other Windows 11 versions, but only 26H2 was tested end to end.
+
+XPC Booster OS applies a maximum optimization to Windows: it removes apps,
+turns off services, scheduled tasks, telemetry and rarely used features, and
+changes deep system settings. Every step is backed up and can be reverted with
+the program's "Undo everything" button, but some actions cannot be undone
+(deep Windows cleanup, deleted temporary files and Smart App Control, if you
+choose to turn it off).
+
+USE IT AT YOUR OWN RISK. The program is provided "as is", without warranty of
+any kind. Xerife Tech is not responsible for data loss, failures, programs that
+stop working or any other problem caused by using this program. Back up your
+important files before using it.
+
+By installing, you declare that you have read and accept these terms.

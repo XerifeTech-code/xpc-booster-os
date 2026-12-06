@@ -2,7 +2,7 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const ORDEM = ['aviso', 'pc', 'opcoes', 'programas', 'revisao', 'aplicando', 'pronto'];
-const estado = { cat: null, info: null, compat: null, op: null, ocupado: false, erros: 0, total: 0, modo: 'aplicar' };
+const estado = { cat: null, info: null, compat: null, op: null, ocupado: false, erros: 0, total: 0, modo: 'aplicar', tela: 'aviso', fim: null };
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('oculto'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('oculto'), 6000); }
@@ -10,6 +10,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.re
 function ir(passo) {
   if (estado.ocupado && passo !== 'pronto') return;
   const idx = ORDEM.indexOf(passo);
+  estado.tela = passo;
   for (const s of document.querySelectorAll('.tela')) s.classList.add('oculto');
   $(`#tela-${passo}`).classList.remove('oculto');
   document.querySelectorAll('#passos li').forEach((li) => {
@@ -18,28 +19,32 @@ function ir(passo) {
     li.classList.toggle('feito', i < idx);
   });
   $('main').scrollTop = 0;
-  if (passo === 'pc') carregarInfo();
+  if (passo === 'pc') { if (estado.info && estado.compat) mostrarInfo(); carregarInfo(); }
   if (passo === 'revisao') montarRevisao();
 }
 
 // ---------- Seu PC ----------
 async function carregarInfo() {
   const r = await window.api.info();
-  if (!r.ok) { $('#compat').textContent = 'Não consegui ler o PC: ' + (r.erro || ''); $('#compat').className = 'compat bloqueado'; return; }
+  if (!r.ok) { $('#compat').textContent = t('pc.erro') + (r.erro || ''); $('#compat').className = 'compat bloqueado'; return; }
   estado.info = r.info; estado.compat = r.compat;
-  const i = r.info;
-  $('#compat').textContent = r.compat.texto;
-  $('#compat').className = 'compat ' + r.compat.nivel;
+  mostrarInfo();
+}
+
+function mostrarInfo() {
+  const i = estado.info, compat = estado.compat;
+  $('#compat').textContent = compat.chave ? t('compat.' + compat.chave) : compat.texto;
+  $('#compat').className = 'compat ' + compat.nivel;
   const linhas = [
-    ['Windows', `${i.windows}`], ['Versão', `${i.versao || '-'} (build ${i.build}.${i.ubr})`],
-    ['Processador', `${i.cpu} (${i.nucleos} núcleos / ${i.threads} threads)`], ['Memória', `${i.ramGB} GB (${i.ramLivreGB} GB livres)`],
-    ['Disco do Windows', `${i.disco || '-'} · ${i.cLivreGB} GB livres`], ['Bateria', i.bateria ? 'Sim (notebook)' : 'Não (desktop)'],
-    ['Processos agora', i.processos], ['Serviços rodando', i.servicos],
-    ['Defender', !i.defenderPresente ? 'Não presente' : (i.tempoReal ? 'Ligado' : 'Tempo real desligado')],
-    ['winget', i.winget ? 'Disponível' : 'Não encontrado (será ativado)'],
+    [t('info.windows'), `${i.windows}`], [t('info.versao'), `${i.versao || '-'} (build ${i.build}.${i.ubr})`],
+    [t('info.cpu'), `${i.cpu} (${t('info.nucleos', { c: i.nucleos, t: i.threads })})`], [t('info.ram'), `${i.ramGB} GB (${t('info.livres', { n: i.ramLivreGB })})`],
+    [t('info.disco'), `${i.disco || '-'} · ${t('info.livres', { n: i.cLivreGB })}`], [t('info.bateria'), i.bateria ? t('info.notebook') : t('info.desktop')],
+    [t('info.processos'), i.processos], [t('info.servicos'), i.servicos],
+    [t('info.defender'), !i.defenderPresente ? t('info.defAusente') : (i.tempoReal ? t('info.defLigado') : t('info.defTempoReal'))],
+    [t('info.winget'), i.winget ? t('info.wingetOk') : t('info.wingetNao')],
   ];
   $('#info').innerHTML = linhas.map(([r2, v]) => `<div class="info"><div class="r">${esc(r2)}</div><div class="v">${esc(v)}</div></div>`).join('');
-  $('#btn-pc-ok').disabled = r.compat.nivel === 'bloqueado';
+  $('#btn-pc-ok').disabled = compat.nivel === 'bloqueado';
   marcarAplicado();
 }
 
@@ -47,7 +52,7 @@ function marcarAplicado() {
   const i = estado.info;
   if (i && i.aplicadas && i.aplicadas.length) {
     $('#ja-aplicado').classList.remove('oculto');
-    $('#ja-aplicado-data').textContent = i.aplicadoEm ? `(em ${i.aplicadoEm})` : '';
+    $('#ja-aplicado-data').textContent = i.aplicadoEm ? t('ja.em', { d: i.aplicadoEm }) : '';
   } else $('#ja-aplicado').classList.add('oculto');
 }
 
@@ -58,17 +63,17 @@ function montarOpcoes() {
   for (const g of estado.cat.opcoes) {
     const sec = document.createElement('div');
     sec.className = 'grupo';
-    sec.innerHTML = `<h3>${esc(g.grupo)}</h3>`;
+    sec.innerHTML = `<h3>${esc(tGrupo(g))}</h3>`;
     for (const it of g.itens) {
       const el = document.createElement('div');
       el.className = 'opcao'; el.dataset.id = it.id;
       if (it.tipo === 'liga') {
-        el.innerHTML = `<div class="txt"><div class="t">${esc(it.titulo)}</div><div class="d">${esc(it.desc)}</div></div>
+        el.innerHTML = `<div class="txt"><div class="t">${esc(tOp(it, 'titulo'))}</div><div class="d">${esc(tOp(it, 'desc'))}</div></div>
           <label class="chave"><input type="checkbox" ${estado.op[it.id] ? 'checked' : ''}><span></span></label>`;
         el.querySelector('input').addEventListener('change', (e) => { estado.op[it.id] = e.target.checked; atualizarDependencias(); });
       } else {
-        el.innerHTML = `<div class="txt"><div class="t">${esc(it.titulo)}</div><div class="escolhas">${it.escolhas.map((c) =>
-          `<div class="escolha ${c.valor === 'desligar' || c.valor === 'remover' ? 'perigo' : ''} ${estado.op[it.id] === c.valor ? 'sel' : ''}" data-v="${esc(c.valor)}"><div class="t">${esc(c.rotulo)}</div><div class="d">${esc(c.desc)}</div></div>`).join('')}</div></div>`;
+        el.innerHTML = `<div class="txt"><div class="t">${esc(tOp(it, 'titulo'))}</div><div class="escolhas">${it.escolhas.map((c) =>
+          `<div class="escolha ${c.valor === 'desligar' || c.valor === 'remover' ? 'perigo' : ''} ${estado.op[it.id] === c.valor ? 'sel' : ''}" data-v="${esc(c.valor)}"><div class="t">${esc(tEscolha(it, c, 'rotulo'))}</div><div class="d">${esc(tEscolha(it, c, 'desc'))}</div></div>`).join('')}</div></div>`;
         el.querySelectorAll('.escolha').forEach((c) => c.addEventListener('click', () => {
           estado.op[it.id] = c.dataset.v;
           el.querySelectorAll('.escolha').forEach((x) => x.classList.toggle('sel', x === c));
@@ -101,12 +106,12 @@ function montarProgramas() {
   for (const g of estado.cat.programas) {
     const sec = document.createElement('div');
     sec.className = 'grupo';
-    sec.innerHTML = `<h3>${esc(g.grupo)}</h3><div class="progs"></div>`;
+    sec.innerHTML = `<h3>${esc(tGrupo(g))}</h3><div class="progs"></div>`;
     for (const p of g.itens) {
       const lab = document.createElement('label');
       const sel = estado.op.programas.includes(p.id);
       lab.className = 'prog' + (sel ? ' sel' : '');
-      lab.innerHTML = `<input type="checkbox" ${sel ? 'checked' : ''}><span>${esc(p.nome)}</span>`;
+      lab.innerHTML = `<input type="checkbox" ${sel ? 'checked' : ''}><span>${esc(tProg(p))}</span>`;
       lab.querySelector('input').addEventListener('change', (e) => {
         const s = new Set(estado.op.programas);
         e.target.checked ? s.add(p.id) : s.delete(p.id);
@@ -121,22 +126,23 @@ function montarProgramas() {
 
 // ---------- Revisão ----------
 function rotulo(it, v) {
-  if (it.tipo === 'liga') return v ? 'Sim' : 'Não';
-  return (it.escolhas.find((c) => c.valor === v) || {}).rotulo || v;
+  if (it.tipo === 'liga') return v ? t('rev.sim') : t('rev.nao');
+  const c = it.escolhas.find((x) => x.valor === v);
+  return c ? tEscolha(it, c, 'rotulo') : v;
 }
 async function montarRevisao() {
   const { opcoes, avisos } = await window.api.validar(estado.op);
   estado.op = opcoes;
-  const nomes = Object.fromEntries(estado.cat.programas.flatMap((g) => g.itens.map((p) => [p.id, p.nome])));
-  let html = avisos.length ? `<p class="avisos">${avisos.map(esc).join('<br>')}</p>` : '';
+  const nomes = Object.fromEntries(estado.cat.programas.flatMap((g) => g.itens.map((p) => [p.id, tProg(p)])));
+  let html = avisos.length ? `<p class="avisos">${avisos.map((a) => esc(t('aviso.' + a))).join('<br>')}</p>` : '';
   html += '<div class="rev">';
   for (const g of estado.cat.opcoes) for (const it of g.itens) {
     if (it.so && !Object.entries(it.so).every(([k, v]) => opcoes[k] === v)) continue;
     const v = opcoes[it.id];
     const perigo = v === 'desligar' || v === 'remover' || (it.id === 'smartAppControlOff' && v);
-    html += `<div class="r">${esc(it.titulo)}</div><div class="v ${perigo ? 'perigo' : ''}">${esc(rotulo(it, v))}</div>`;
+    html += `<div class="r">${esc(tOp(it, 'titulo'))}</div><div class="v ${perigo ? 'perigo' : ''}">${esc(rotulo(it, v))}</div>`;
   }
-  html += `<div class="r">Programas</div><div class="v">${opcoes.programas.length ? esc(opcoes.programas.map((p) => nomes[p] || p).join(', ')) : 'Nenhum'}</div></div>`;
+  html += `<div class="r">${t('rev.programas')}</div><div class="v">${opcoes.programas.length ? esc(opcoes.programas.map((p) => nomes[p] || p).join(', ')) : t('rev.nenhum')}</div></div>`;
   $('#revisao').innerHTML = html;
   verificarAdulteracao();
 }
@@ -148,27 +154,29 @@ function verificarAdulteracao() {
 }
 
 // ---------- Aplicar / desfazer ----------
-function iniciarProgresso(titulo) {
+function iniciarProgresso(chaveTitulo) {
   estado.ocupado = true; estado.erros = 0; estado.total = 0;
-  $('#aplicando-titulo').textContent = titulo;
+  $('#aplicando-titulo').dataset.i18n = chaveTitulo;
+  $('#aplicando-titulo').textContent = t(chaveTitulo);
   $('#log').textContent = ''; $('#lista-etapas').innerHTML = ''; $('#barra').style.width = '0';
-  $('#etapa-atual').textContent = 'Preparando...'; $('#contagem').textContent = '';
+  $('#etapa-atual').textContent = t('apl.preparando'); $('#contagem').textContent = '';
   ir('aplicando');
 }
 
 window.api.aoProgresso((d) => {
   if (d.tipo === 'etapa') {
     estado.total = d.total;
-    $('#etapa-atual').textContent = d.nome;
-    $('#contagem').textContent = `Etapa ${d.n} de ${d.total}`;
+    estado.etapa = d;
+    $('#etapa-atual').textContent = tEtapa(d.chave, d.nome);
+    $('#contagem').textContent = t('apl.contagem', { n: d.n, t: d.total });
     $('#barra').style.width = `${((d.n - 1) / d.total) * 100}%`;
     const li = document.createElement('li');
-    li.id = `et-${d.n}`; li.className = 'agora'; li.textContent = d.nome;
+    li.id = `et-${d.n}`; li.className = 'agora'; li.dataset.chave = d.chave || ''; li.dataset.nome = d.nome; li.textContent = tEtapa(d.chave, d.nome);
     $('#lista-etapas').appendChild(li);
   } else if (d.tipo === 'fim') {
     const li = $(`#et-${d.n}`);
     if (li) li.className = d.codigo === 0 ? 'ok' : (d.codigo === 1 ? 'pulou' : 'erro');
-    if (li && d.codigo === 1) li.title = 'Já aplicado antes';
+    if (li && d.codigo === 1) li.title = t('apl.jaAplicado');
     if (d.codigo > 1 || d.codigo < 0) estado.erros++;
     $('#barra').style.width = `${(d.n / Math.max(1, estado.total)) * 100}%`;
   } else {
@@ -180,59 +188,86 @@ window.api.aoProgresso((d) => {
 });
 
 async function aplicar() {
-  iniciarProgresso('Otimizando o Windows');
+  iniciarProgresso('apl.otimizando');
   estado.modo = 'aplicar';
   const r = await window.api.aplicar(estado.op);
   estado.ocupado = false;
-  terminar(r, 'Otimização concluída', 'Otimização concluída com avisos');
+  terminar(r, 'pronto.ok', 'pronto.okAvisos');
 }
 
 async function desfazer() {
-  if (!confirm('Desfazer tudo o que o XPC Booster OS aplicou neste PC?\n\nAs configurações voltam ao que eram antes. Apps removidos não voltam sozinhos (reinstale pela Loja ou winget).')) return;
-  iniciarProgresso('Desfazendo a otimização');
+  if (!confirm(t('apl.confirmaDesfazer'))) return;
+  iniciarProgresso('apl.desfazendo');
   estado.modo = 'desfazer';
   const r = await window.api.desfazer();
   estado.ocupado = false;
-  terminar(r, 'Tudo desfeito', 'Desfeito com avisos');
+  terminar(r, 'pronto.desfeito', 'pronto.desfeitoAvisos');
 }
 
 function terminar(r, okTitulo, avisoTitulo) {
   const comErro = estado.erros > 0 || !r.ok;
   $('#barra').style.width = '100%';
-  $('#pronto-titulo').textContent = comErro ? avisoTitulo : okTitulo;
-  $('#pronto-resumo').innerHTML = comErro
-    ? `<p>${estado.erros} etapa(s) terminaram com aviso. O resto foi aplicado normalmente. Veja os detalhes no log (botão "Ver logs e backups").</p>`
-    : (estado.modo === 'aplicar'
-      ? '<p>Todas as etapas foram aplicadas, cada uma com backup. Se algo não ficar do seu gosto, abra o programa de novo e use "Desfazer tudo".</p>'
-      : '<p>As configurações voltaram ao que eram antes da otimização.</p>');
+  estado.fim = { comErro, okTitulo, avisoTitulo, erros: estado.erros };
+  mostrarFim();
   estado.info = null;
   ir('pronto');
+}
+
+function mostrarFim() {
+  const f = estado.fim;
+  if (!f) return;
+  $('#pronto-titulo').textContent = t(f.comErro ? f.avisoTitulo : f.okTitulo);
+  $('#pronto-resumo').innerHTML = '<p>' + esc(f.comErro ? t('pronto.erros', { n: f.erros }) : (estado.modo === 'aplicar' ? t('pronto.resumoAplicar') : t('pronto.resumoDesfazer'))) + '</p>';
+}
+
+// ---------- Idioma ----------
+function montarSeletorIdioma() {
+  const s = $('#idioma');
+  s.innerHTML = IDIOMAS.map((k) => `<option value="${k}" ${k === idioma ? 'selected' : ''}>${esc(I18N[k].nome)}</option>`).join('');
+  s.addEventListener('change', () => trocarIdioma(s.value));
+}
+
+// Troca o idioma na hora, sem perder o que já foi escolhido
+function trocarIdioma(novo) {
+  aplicarIdioma(novo);
+  $('#idioma').value = idioma;
+  $('#versao').textContent = t('versao', { v: estado.cat.versao });
+  montarOpcoes(); montarProgramas();
+  if (estado.info && estado.compat) mostrarInfo();
+  else $('#compat').textContent = estado.compat ? t('compat.' + estado.compat.chave) : t('pc.lendo');
+  if (estado.tela === 'revisao') montarRevisao();
+  document.querySelectorAll('#lista-etapas li').forEach((li) => { li.textContent = tEtapa(li.dataset.chave, li.dataset.nome); if (li.className === 'pulou') li.title = t('apl.jaAplicado'); });
+  if (estado.etapa) { $('#etapa-atual').textContent = tEtapa(estado.etapa.chave, estado.etapa.nome); $('#contagem').textContent = t('apl.contagem', { n: estado.etapa.n, t: estado.etapa.total }); }
+  mostrarFim();
 }
 
 // ---------- Início ----------
 async function iniciar() {
   estado.cat = await window.api.catalogo();
   estado.op = JSON.parse(JSON.stringify(estado.cat.padrao));
-  $('#versao').textContent = 'versão ' + estado.cat.versao;
+  montarSeletorIdioma();
+  aplicarIdioma();
+  $('#compat').textContent = t('pc.lendo');
+  $('#versao').textContent = t('versao', { v: estado.cat.versao });
   montarOpcoes(); montarProgramas();
   $('#aceito').addEventListener('change', (e) => { $('#btn-comecar').disabled = !e.target.checked; });
   $('#btn-comecar').addEventListener('click', () => ir('pc'));
   $('#btn-pc-ok').addEventListener('click', () => ir('opcoes'));
   $('#btn-aplicar').addEventListener('click', aplicar);
   $('#btn-desfazer').addEventListener('click', desfazer);
-  $('#btn-reiniciar').addEventListener('click', async () => { await window.api.reiniciar(); toast('O PC vai reiniciar em 10 segundos.'); });
+  $('#btn-reiniciar').addEventListener('click', async () => { await window.api.reiniciar(); toast(t('toast.reiniciando')); });
   $('#btn-reverificar').addEventListener('click', async () => {
-    $('#adulteracao-estado').textContent = 'Verificando...';
+    $('#adulteracao-estado').textContent = t('adult.verificando');
     const r = await window.api.info();
     if (r.ok) { estado.info = r.info; }
     verificarAdulteracao();
-    $('#adulteracao-estado').textContent = estado.info && estado.info.tamper ? 'Ainda está ligada.' : 'Desligada. Pode aplicar.';
+    $('#adulteracao-estado').textContent = estado.info && estado.info.tamper ? t('adult.ligada') : t('adult.desligada');
   });
   $('#prog-nenhum').addEventListener('click', () => { estado.op.programas = []; montarProgramas(); });
   $('#prog-padrao').addEventListener('click', () => { estado.op.programas = [...estado.cat.padrao.programas]; montarProgramas(); });
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
   document.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => window.api.abrir(b.dataset.abrir)));
-  window.api.aoAviso(toast);
+  window.api.aoAviso((m) => toast(t(m)));
   ir('aviso');
   // lê o PC em segundo plano para já mostrar se foi aplicado antes
   window.api.info().then((r) => { if (r.ok) { estado.info = r.info; estado.compat = r.compat; marcarAplicado(); } });

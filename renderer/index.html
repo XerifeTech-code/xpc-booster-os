@@ -11,19 +11,20 @@
 <aside class="lateral">
   <div class="marca">
     <img class="logo-img" src="img/icone.png" alt="">
-    <div><div class="nome">XPC BOOSTER <b>OS</b></div><div class="sub">Windows leve de verdade</div></div>
+    <div><div class="nome">XPC BOOSTER <b>OS</b></div><div class="sub" data-i18n="sub">Windows leve de verdade</div></div>
   </div>
   <ol class="passos" id="passos">
-    <li data-passo="aviso">Aviso</li>
-    <li data-passo="pc">Seu PC</li>
-    <li data-passo="opcoes">Opções</li>
-    <li data-passo="programas">Programas</li>
-    <li data-passo="revisao">Revisão</li>
-    <li data-passo="aplicando">Aplicando</li>
-    <li data-passo="pronto">Pronto</li>
+    <li data-passo="aviso" data-i18n="passo.aviso">Aviso</li>
+    <li data-passo="pc" data-i18n="passo.pc">Seu PC</li>
+    <li data-passo="opcoes" data-i18n="passo.opcoes">Opções</li>
+    <li data-passo="programas" data-i18n="passo.programas">Programas</li>
+    <li data-passo="revisao" data-i18n="passo.revisao">Revisão</li>
+    <li data-passo="aplicando" data-i18n="passo.aplicando">Aplicando</li>
+    <li data-passo="pronto" data-i18n="passo.pronto">Pronto</li>
   </ol>
   <div class="rodape">
-    <div class="credito">Criado por <b>Xerife Tech</b></div>
+    <label class="idioma"><span data-i18n="idioma">Idioma</span> <select id="idioma"></select></label>
+    <div class="credito" data-i18n-html="credito">Criado por <b>Xerife Tech</b></div>
     <button class="link" data-abrir="canal">youtube.com/@xerifetech</button>
     <div class="versao" id="versao"></div>
   </div>
@@ -35,69 +36,69 @@
     <div class="hero">
       <div class="hero-txt">
         <h1>XPC BOOSTER <span>OS</span></h1>
-        <p>Deixa o Windows 10 e 11 tão leve quanto o Windows 7, sem perder o visual do Windows 11. Centenas de ajustes testados em um PC fraco de verdade.</p>
+        <p data-i18n="hero.p">Deixa o Windows 10 e 11 tão leve quanto o Windows 7, sem perder o visual do Windows 11. Centenas de ajustes testados em um PC fraco de verdade.</p>
       </div>
     </div>
     <div class="cartao alerta">
-      <h2>Antes de começar</h2>
+      <h2 data-i18n="antes.h">Antes de começar</h2>
       <ul>
-        <li><b>Testado no Windows 11 26H2</b> (build 26300). Também roda no Windows 10 22H2 e em outras versões do Windows 11, mas só a 26H2 foi testada de ponta a ponta.</li>
-        <li>Esta é uma <b>otimização máxima</b>: remove aplicativos, desliga serviços, tarefas agendadas, telemetria e recursos que a maioria das pessoas não usa.</li>
-        <li>Tudo tem <b>backup</b> e pode ser desfeito pelo botão "Desfazer tudo". Apps removidos voltam pela Loja ou pelo winget.</li>
-        <li>Algumas coisas não têm volta: limpeza profunda do Windows, arquivos temporários apagados e o Smart App Control, se você desligar.</li>
+        <li data-i18n-html="antes.l1"><b>Testado no Windows 11 26H2</b> (build 26300). Também roda no Windows 10 22H2 e em outras versões do Windows 11, mas só a 26H2 foi testada de ponta a ponta.</li>
+        <li data-i18n-html="antes.l2">Esta é uma <b>otimização máxima</b>: remove aplicativos, desliga serviços, tarefas agendadas, telemetria e recursos que a maioria das pessoas não usa.</li>
+        <li data-i18n-html="antes.l3">Tudo tem <b>backup</b> e pode ser desfeito pelo botão "Desfazer tudo". Apps removidos voltam pela Loja ou pelo winget.</li>
+        <li data-i18n="antes.l4">Algumas coisas não têm volta: limpeza profunda do Windows, arquivos temporários apagados e o Smart App Control, se você desligar.</li>
       </ul>
     </div>
     <div class="cartao termo">
-      <h2>Termo de uso</h2>
-      <p>O XPC Booster OS mexe em configurações profundas do Windows. <b>Use por sua conta e risco.</b> A Xerife Tech não se responsabiliza por perda de dados, falhas, programas que deixem de funcionar ou qualquer outro problema causado pelo uso deste programa. Faça backup dos seus arquivos importantes antes de continuar.</p>
-      <label class="aceite"><input type="checkbox" id="aceito"> Li o aviso e aceito usar por minha conta e risco</label>
+      <h2 data-i18n="termo.h">Termo de uso</h2>
+      <p data-i18n-html="termo.p">O XPC Booster OS mexe em configurações profundas do Windows. <b>Use por sua conta e risco.</b> A Xerife Tech não se responsabiliza por perda de dados, falhas, programas que deixem de funcionar ou qualquer outro problema causado pelo uso deste programa. Faça backup dos seus arquivos importantes antes de continuar.</p>
+      <label class="aceite"><input type="checkbox" id="aceito"> <span data-i18n="termo.aceite">Li o aviso e aceito usar por minha conta e risco</span></label>
     </div>
     <div class="estado-aplicado oculto" id="ja-aplicado">
-      <div><b>O XPC Booster OS já foi aplicado neste PC</b> <span id="ja-aplicado-data"></span>. Você pode aplicar de novo (só as etapas que faltam) ou desfazer tudo.</div>
-      <button class="sec" id="btn-desfazer">Desfazer tudo</button>
+      <div><b data-i18n="ja.t">O XPC Booster OS já foi aplicado neste PC</b> <span id="ja-aplicado-data"></span>. <span data-i18n="ja.d">Você pode aplicar de novo (só as etapas que faltam) ou desfazer tudo.</span></div>
+      <button class="sec" id="btn-desfazer" data-i18n="btn.desfazer">Desfazer tudo</button>
     </div>
-    <div class="acoes"><button class="pri" id="btn-comecar" disabled>Começar</button></div>
+    <div class="acoes"><button class="pri" id="btn-comecar" disabled data-i18n="btn.comecar">Começar</button></div>
   </section>
 
   <!-- 2. SEU PC -->
   <section class="tela oculto" id="tela-pc">
-    <h1 class="titulo">Seu PC</h1>
+    <h1 class="titulo" data-i18n="pc.titulo">Seu PC</h1>
     <div class="compat" id="compat">Lendo o seu PC...</div>
     <div class="grade-info" id="info"></div>
-    <div class="acoes"><button class="sec" data-ir="aviso">Voltar</button><button class="pri" id="btn-pc-ok" disabled>Escolher opções</button></div>
+    <div class="acoes"><button class="sec" data-ir="aviso" data-i18n="btn.voltar">Voltar</button><button class="pri" id="btn-pc-ok" disabled data-i18n="btn.escolher">Escolher opções</button></div>
   </section>
 
   <!-- 3. OPCOES -->
   <section class="tela oculto" id="tela-opcoes">
-    <h1 class="titulo">Opções</h1>
-    <p class="explica">Já vem marcado na <b>otimização máxima</b>. Mude só o que quiser. O resto (centenas de ajustes de serviços, tarefas, registro, energia, memória, disco, rede e privacidade) é aplicado sempre.</p>
+    <h1 class="titulo" data-i18n="op.titulo">Opções</h1>
+    <p class="explica" data-i18n-html="op.explica">Já vem marcado na <b>otimização máxima</b>. Mude só o que quiser. O resto (centenas de ajustes de serviços, tarefas, registro, energia, memória, disco, rede e privacidade) é aplicado sempre.</p>
     <div id="opcoes"></div>
-    <div class="acoes"><button class="sec" data-ir="pc">Voltar</button><button class="pri" data-ir="programas">Programas</button></div>
+    <div class="acoes"><button class="sec" data-ir="pc" data-i18n="btn.voltar">Voltar</button><button class="pri" data-ir="programas" data-i18n="btn.programas">Programas</button></div>
   </section>
 
   <!-- 4. PROGRAMAS -->
   <section class="tela oculto" id="tela-programas">
-    <h1 class="titulo">Programas para instalar</h1>
-    <p class="explica">Opcional. Instalados pelo winget, direto dos sites oficiais, no fim da otimização. Precisa de internet.</p>
-    <div class="linha-botoes"><button class="mini" id="prog-nenhum">Desmarcar todos</button><button class="mini" id="prog-padrao">Sugestão</button></div>
+    <h1 class="titulo" data-i18n="prog.titulo">Programas para instalar</h1>
+    <p class="explica" data-i18n="prog.explica">Opcional. Instalados pelo winget, direto dos sites oficiais, no fim da otimização. Precisa de internet.</p>
+    <div class="linha-botoes"><button class="mini" id="prog-nenhum" data-i18n="prog.nenhum">Desmarcar todos</button><button class="mini" id="prog-padrao" data-i18n="prog.sugestao">Sugestão</button></div>
     <div id="programas"></div>
-    <div class="acoes"><button class="sec" data-ir="opcoes">Voltar</button><button class="pri" data-ir="revisao">Revisar</button></div>
+    <div class="acoes"><button class="sec" data-ir="opcoes" data-i18n="btn.voltar">Voltar</button><button class="pri" data-ir="revisao" data-i18n="btn.revisar">Revisar</button></div>
   </section>
 
   <!-- 5. REVISAO -->
   <section class="tela oculto" id="tela-revisao">
-    <h1 class="titulo">Revisão</h1>
+    <h1 class="titulo" data-i18n="rev.titulo">Revisão</h1>
     <div id="revisao"></div>
     <div class="cartao alerta oculto" id="adulteracao">
-      <h2>Falta 1 passo para desligar o Defender</h2>
-      <p>O Windows não deixa nenhum programa desligar o antivírus enquanto a <b>Proteção contra Adulteração</b> estiver ligada. Abra a tela abaixo, desligue essa opção e volte aqui.</p>
-      <div class="linha-botoes"><button class="sec" data-abrir="adulteracao">Abrir Segurança do Windows</button><button class="sec" id="btn-reverificar">Já desliguei, verificar</button></div>
+      <h2 data-i18n="adult.h">Falta 1 passo para desligar o Defender</h2>
+      <p data-i18n-html="adult.p">O Windows não deixa nenhum programa desligar o antivírus enquanto a <b>Proteção contra Adulteração</b> estiver ligada. Abra a tela abaixo, desligue essa opção e volte aqui.</p>
+      <div class="linha-botoes"><button class="sec" data-abrir="adulteracao" data-i18n="adult.abrir">Abrir Segurança do Windows</button><button class="sec" id="btn-reverificar" data-i18n="adult.verificar">Já desliguei, verificar</button></div>
       <p class="pequeno" id="adulteracao-estado"></p>
     </div>
     <div class="cartao">
-      <p>Vai levar de <b>10 a 40 minutos</b> (a limpeza profunda e os programas são as partes mais demoradas). O PC pode piscar a tela e a barra de tarefas pode sumir por alguns segundos. <b>Não desligue o PC</b> durante o processo.</p>
+      <p data-i18n-html="rev.tempo">Vai levar de <b>10 a 40 minutos</b> (a limpeza profunda e os programas são as partes mais demoradas). O PC pode piscar a tela e a barra de tarefas pode sumir por alguns segundos. <b>Não desligue o PC</b> durante o processo.</p>
     </div>
-    <div class="acoes"><button class="sec" data-ir="programas">Voltar</button><button class="pri grande" id="btn-aplicar">Aplicar otimização</button></div>
+    <div class="acoes"><button class="sec" data-ir="programas" data-i18n="btn.voltar">Voltar</button><button class="pri grande" id="btn-aplicar" data-i18n="btn.aplicar">Aplicar otimização</button></div>
   </section>
 
   <!-- 6. APLICANDO -->
@@ -107,7 +108,7 @@
     <div class="barra"><div id="barra"></div></div>
     <div class="contagem" id="contagem"></div>
     <ol class="lista-etapas" id="lista-etapas"></ol>
-    <details class="log" open><summary>Detalhes</summary><pre id="log"></pre></details>
+    <details class="log" open><summary data-i18n="apl.detalhes">Detalhes</summary><pre id="log"></pre></details>
   </section>
 
   <!-- 7. PRONTO -->
@@ -115,13 +116,14 @@
     <h1 class="titulo" id="pronto-titulo">Pronto!</h1>
     <div class="cartao" id="pronto-resumo"></div>
     <div class="cartao">
-      <p><b>Reinicie o PC</b> para valer tudo (serviços, svchost, boot e hibernação só mudam depois de reiniciar).</p>
-      <div class="linha-botoes"><button class="pri" id="btn-reiniciar">Reiniciar agora</button><button class="sec" data-abrir="logs">Ver logs e backups</button><button class="sec" data-ir="aviso">Início</button></div>
+      <p data-i18n-html="pronto.reinicie"><b>Reinicie o PC</b> para valer tudo (serviços, svchost, boot e hibernação só mudam depois de reiniciar).</p>
+      <div class="linha-botoes"><button class="pri" id="btn-reiniciar" data-i18n="btn.reiniciar">Reiniciar agora</button><button class="sec" data-abrir="logs" data-i18n="btn.logs">Ver logs e backups</button><button class="sec" data-ir="aviso" data-i18n="btn.inicio">Início</button></div>
     </div>
   </section>
 </main>
 
 <div class="toast oculto" id="toast"></div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

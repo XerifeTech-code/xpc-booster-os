@@ -1,6 +1,9 @@
 ## XPC Booster OS {versao}
 
-Deixa o Windows 10 e 11 leve como o Windows 7, mantendo o visual do Windows 11. Otimização máxima com backup de cada ajuste e **Desfazer tudo**.
+**Novo: interface em português, inglês e espanhol.** O programa escolhe sozinho pelo idioma do Windows e você troca no seletor da barra lateral, sem perder as opções marcadas. O instalador também está nos 3 idiomas, com o termo de uso traduzido.
+
+*New: English and Spanish interface (auto-detected from Windows, switchable in the sidebar). Installer and terms of use translated too.*
+*Nuevo: interfaz en inglés y español (detecta el idioma de Windows y se cambia en la barra lateral). Instalador y términos de uso traducidos.*
 
 ### Downloads
 - **XPC-Booster-OS-Instalador.exe** — instala com atalho na área de trabalho e no menu Iniciar.
@@ -11,11 +14,10 @@ Os dois abrem já pedindo **administrador** (é só clicar em Sim). Windows 10 2
 
 > ⚠️ **Use por sua conta e risco.** Testado no **Windows 11 26H2 (build 26300)**. Cria ponto de restauração e backup de cada etapa, mas não há garantia.
 
-### O que tem nesta versão
-- Assistente em 7 telas: aviso e termo, leitura do PC, opções, programas, revisão, aplicação com log e pronto.
+### O que o programa faz
 - 13 etapas com **centenas de ajustes** (energia, efeitos visuais, apps de fábrica, svchost, serviços, registro, privacidade, memória, disco, rede, IA do Windows, tarefas, recursos opcionais, telemetria, processos do boot).
 - Opcionais: ponto de restauração, **Defender** (manter leve ou desligar), Smart App Control, **Windows Update só segurança**, **papéis de parede** 4K, cor/identidade, tema escuro, menu de contexto clássico, **manter a Loja**, manter apps básicos, **Edge com debloat ou removido**, hibernação, limpeza profunda.
-- **22 programas pelo winget**: Chrome, Firefox, Brave, Opera, DirectX, Visual C++, .NET 8, XNA, Java, LibreOffice, OpenOffice, SumatraPDF, Notepad++, VLC, K-Lite, 7-Zip, WinRAR, AnyDesk, qBittorrent, Steam e Discord.
+- **22 programas pelo winget** (navegadores, DirectX, Visual C++, .NET, Java, LibreOffice, OpenOffice, VLC, 7-Zip, Steam, Discord e mais).
 - **Desfazer tudo** usando os backups em `C:\ProgramData\XPC Booster OS\`.
 
 ### Resultado no PC de teste (A10-8780P, 8 GB, Windows 11 26H2)

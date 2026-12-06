@@ -17,6 +17,9 @@ Criado por Xerife Tech — youtube.com/@xerifetech
 5. **Aplicar**: roda as etapas em ordem com barra de progresso e log. Cada etapa grava backup em `C:\ProgramData\XPC Booster OS\`.
 6. **Pronto**: reiniciar agora. Abrindo o programa de novo aparece **Desfazer tudo**.
 
+## Idiomas
+Interface em pt-BR, en e es (`renderer\i18n.js`). Detecta pelo idioma do Windows; seletor na barra lateral (salvo no localStorage). Textos do HTML usam `data-i18n` / `data-i18n-html`; opções e programas são traduzidos pelo `id` (o texto pt fica no `src\opcoes.js`). O motor manda `##ETAPA|n|total|nome|chave` e a tela traduz pela chave; o log técnico continua em português. Instalador NSIS em 3 idiomas com `build\license_<idioma>.txt`. Prévia: `node test\gerar-preview.js`.
+
 ## Pastas
 - `motor\` — scripts PowerShell. `rodada1..5b.ps1` e `desfazer-*.ps1` são **gerados** por `gerar-motor.ps1` a partir de `..\rodada*.ps1` (os scripts testados no Sonnet). Não edite os gerados: edite a rodada original e rode `npm run motor`.
 - `motor\executar.ps1` — orquestrador (protocolo `##ETAPA|n|total|nome` e `##FIM|n|codigo`; código 1 = já aplicado).

@@ -26,7 +26,7 @@ function criarJanela() {
   janela.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   janela.webContents.on('will-navigate', (e) => e.preventDefault());
   janela.on('close', (e) => {
-    if (rodando) { e.preventDefault(); janela.webContents.send('aviso', 'Espere terminar antes de fechar: interromper no meio pode deixar o Windows pela metade.'); return; }
+    if (rodando) { e.preventDefault(); janela.webContents.send('aviso', 'toast.fechar'); return; }
     // canal do YouTube no máximo 1x por semana, ao fechar
     const c = lerConfig();
     const semana = 7 * 24 * 3600 * 1000;

@@ -8,7 +8,7 @@ $total = $feitas.Count; $i = 0
 if (-not $total) { 'Nada para desfazer: nenhuma etapa aplicada neste PC.' }
 foreach ($e in $feitas) {
   $i++
-  "##ETAPA|$i|$total|Desfazendo $e"
+  "##ETAPA|$i|$total|Desfazendo $e|desfazer:$e"
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "desfazer-$e.ps1") 2>&1 | ForEach-Object { "$_" }
   "##FIM|$i|$LASTEXITCODE"
 }
