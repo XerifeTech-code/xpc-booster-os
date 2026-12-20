@@ -3,6 +3,22 @@
 $ErrorActionPreference = 'Continue'
 $pasta = Join-Path $env:ProgramData 'XPC Booster OS'
 $op = Get-Content -LiteralPath $env:XPCOS_OPCOES -Raw -Encoding UTF8 | ConvertFrom-Json
+# modo avancado: grupos desmarcados pela pessoa ficam em $op.pular
+function Pular($s) { if ($op -and $op.pular -and (@($op.pular) -contains $s)) { Log "  (grupo $s pulado: desmarcado no modo avancado)"; return $true }; return $false }
+# apps que a pessoa pediu para manter (Xbox, Outlook/Teams, OneDrive)
+function Extras-Manter {
+  $x = @()
+  if ($op.manterXbox) { $x += 'Microsoft.GamingApp','Microsoft.XboxGamingOverlay','Microsoft.XboxGameOverlay','Microsoft.XboxIdentityProvider','Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI','Microsoft.XboxApp' }
+  if ($op.manterOutlookTeams) { $x += 'Microsoft.OutlookForWindows','MSTeams','MicrosoftTeams','Microsoft.Todos' }
+  if ($op.manterOneDrive) { $x += 'Microsoft.OneDriveSync' }
+  $x
+}
+# servicos que ficam como estao por causa das opcoes (rede de escritorio, Xbox)
+function Protegido($nome) {
+  if ($op.manterRede -and $nome -in 'LanmanServer','LanmanWorkstation','lmhosts','FDResPub','fdPHost','SSDPSRV','upnphost','NetBT','Browser') { Log "  $nome mantido (compartilhamento de rede)"; return $true }
+  if ($op.manterXbox -and $nome -match '^(Xbl|Xbox)') { return $true }
+  return $false
+}
 New-Item -ItemType Directory -Force $pasta | Out-Null
 $logArq = Join-Path $pasta 'rodada3.log'
 $bkArq  = Join-Path $pasta 'backup-rodada3.json'
@@ -23,6 +39,7 @@ function Set-Reg($path, $name, $value, $type = 'DWord') {
   if (-not $?) { Log "  AVISO: nao gravou $path\$name" }
 }
 function Set-Svc($nome, $tipo, $motivo) {
+  if (Protegido $nome) { return }
   $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$nome"
   if (-not (Test-Path $k)) { return }
   $antes = (Get-ItemProperty $k).Start
@@ -53,6 +70,7 @@ Log "=== RODADA 3 - inicio === build $build | win11=$win11 | bateria=$temBateria
 Medir 'ANTES'
 
 # ================= 1. ENERGIA =================
+if (-not (Pular 'rodada3.1')) {
 Log '1. Energia:'
 $bk.extra.planoAnterior = ((powercfg /getactivescheme) -replace '.*:\s*([0-9a-f-]{36}).*', '$1').Trim()
 $dup = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61
@@ -79,9 +97,11 @@ powercfg /setactive $sup
 Log "  [2] Plano 'XPC Booster OS - Supremo' ativo ($sup) [12] bateria detectada: $temBateria"
 Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance' 'WakeUp' 0
 Log '  [78] manutencao automatica nao acorda o PC'
+}
 Salvar
 
 # ================= 2. VISUAL =================
+if (-not (Pular 'rodada3.2')) {
 Log '2. Visual e interface:'
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'DisableAcrylicBackgroundOnLogon' 1
@@ -103,7 +123,7 @@ Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer' 'ShowFrequent
 Log '  [25][29][30][31][34][120][130] sem Visao de Tarefas, Explorador em Este Computador, extensoes visiveis, sem recentes, sem barra de Snap, miniaturas rapidas'
 Set-Reg 'HKCU:\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}' 'System.IsPinnedToNameSpaceTree' 0
 Set-Reg 'HKCU:\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}' 'System.IsPinnedToNameSpaceTree' 0
-Set-Reg 'HKCU:\Software\Classes\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}' 'System.IsPinnedToNameSpaceTree' 0
+if (-not $op.manterOneDrive) { Set-Reg 'HKCU:\Software\Classes\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}' 'System.IsPinnedToNameSpaceTree' 0 }
 Log '  [31][32] Galeria, Inicio e OneDrive fora do painel do Explorador'
 # [28] menu classico NAO aplicado: o usuario quer a leveza do Win7, nao o visual antigo
 Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested' 'Enabled' 0
@@ -121,9 +141,11 @@ Log '  [124] Modo de Jogo ligado'
 Set-Reg 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon' 'RestartApps' 0
 Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'DisableAutomaticRestartSignOn' 1
 Log '  [129] nao reabre apps sozinho ao entrar'
+}
 Salvar
 
 # ================= 3. SERVICOS conforme o hardware =================
+if (-not (Pular 'rodada3.3')) {
 Log '3. Servicos (conforme o hardware):'
 $pnp = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue
 if (-not ($pnp | Where-Object Class -eq 'Biometric')) { Set-Svc 'WbioSrvc' 'Disabled' '[58] sem leitor biometrico' }
@@ -133,7 +155,7 @@ if (-not ($pnp | Where-Object Class -eq 'SmartCardReader')) { Set-Svc 'SCardSvr'
 if (-not (Get-CimInstance Win32_ComputerSystem).HypervisorPresent) { foreach ($v in 'vmickvpexchange','vmicguestinterface','vmicshutdown','vmicheartbeat','vmicvmsession','vmicrdv','vmictimesync','vmicvss') { Set-Svc $v 'Manual' '[62] nao e maquina virtual' } }
 if (-not ($pnp | Where-Object Class -eq 'Bluetooth')) { foreach ($v in 'bthserv','BTAGService','BthAvctpSvc') { Set-Svc $v 'Manual' '[56] sem Bluetooth' } } else { Log '  [56] Bluetooth presente - mantido' }
 if (-not (Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.PhysicalMediaType -match '802.11' -or $_.InterfaceDescription -match 'Wireless|Wi-Fi|WLAN' })) { Set-Svc 'WlanSvc' 'Manual' '[57] sem Wi-Fi' } else { Log '  [57] Wi-Fi presente - mantido' }
-foreach ($v in 'XblAuthManager','XblGameSave','XboxNetApiSvc','XboxGipSvc') { Set-Svc $v 'Manual' '[63] Xbox' }
+if (-not $op.manterXbox) { foreach ($v in 'XblAuthManager','XblGameSave','XboxNetApiSvc','XboxGipSvc') { Set-Svc $v 'Manual' '[63] Xbox' } }
 foreach ($v in 'PhoneSvc','MessagingService','PimIndexMaintenanceSvc','OneSyncSvc') { Set-Svc $v 'Manual' '[64] telefone/mensagens/contatos/sincronizacao' }
 Set-Svc 'SEMgrSvc' 'Disabled' '[65] pagamentos NFC'
 Set-Svc 'RetailDemo' 'Disabled' '[65] demonstracao'
@@ -143,9 +165,11 @@ foreach ($v in 'Fax','RemoteRegistry','RemoteAccess') { Set-Svc $v 'Disabled' '[
 foreach ($v in 'wisvc','diagsvc','diagnosticshub.standardcollector.service') { Set-Svc $v 'Manual' '[69] Insider/diagnostico' }
 foreach ($v in 'icssvc','SharedAccess') { Set-Svc $v 'Manual' '[71] hotspot/conexao compartilhada' }
 foreach ($v in 'SDRSVC','fhsvc') { Set-Svc $v 'Manual' '[72] backup/historico de arquivos' }
+}
 Salvar
 
 # ================= 4. TAREFAS =================
+if (-not (Pular 'rodada3.4')) {
 Log '4. Tarefas agendadas:'
 '\Microsoft\Windows\Shell\FamilySafetyMonitor','\Microsoft\Windows\Shell\FamilySafetyRefreshTask',
 '\Microsoft\Windows\Work Folders\Work Folders Logon Synchronization','\Microsoft\Windows\Work Folders\Work Folders Maintenance Work',
@@ -161,9 +185,11 @@ if ($ap -and $ap.State -ne 'Disabled') {
   $ap = Get-ScheduledTask -TaskPath '\Microsoft\Windows\Application Experience\' -TaskName 'Microsoft Compatibility Appraiser'
   if ($ap.State -eq 'Disabled') { $bk.tarefas += '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser'; Log '  [77] Compatibility Appraiser desativada (como SYSTEM)' } else { Log '  [77] Appraiser continua ativa' }
 }
+}
 Salvar
 
 # ================= 5. PRIVACIDADE =================
+if (-not (Pular 'rodada3.5')) {
 Log '5. Privacidade:'
 Set-Reg 'HKCU:\Software\Microsoft\InputPersonalization' 'RestrictImplicitInkCollection' 1
 Set-Reg 'HKCU:\Software\Microsoft\InputPersonalization' 'RestrictImplicitTextCollection' 1
@@ -177,9 +203,11 @@ Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\FindMyDevice' 'AllowFindMyDevice' 0
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' 'LetAppsRunInBackground' 2
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'DoNotShowFeedbackNotifications' 1
 Log '  [84]-[89] sem coleta de digitacao, sem sincronizar configuracoes, sem experiencias personalizadas, sem Encontrar Dispositivo, apps sem segundo plano, sem pedidos de feedback'
+}
 Salvar
 
 # ================= 6. MEMORIA =================
+if (-not (Pular 'rodada3.6')) {
 Log '6. Memoria:'
 $cs = Get-CimInstance Win32_ComputerSystem
 $pfAtual = Get-CimInstance Win32_PageFileSetting
@@ -202,9 +230,11 @@ if ($rs -match 'Enabled|Habilitad') {
   Dism.exe /Online /Set-ReservedStorageState /State:Disabled /Quiet | Out-Null
   Log ("  [95] armazenamento reservado desligado (codigo $LASTEXITCODE)")
 } else { Log '  [95] armazenamento reservado ja estava desligado' }
+}
 Salvar
 
 # ================= 7. DISCO =================
+if (-not (Pular 'rodada3.7')) {
 Log '7. Disco:'
 $bk.extra.n83 = ((fsutil 8dot3name query C:) -join ' ')
 $bk.extra.n83sistema = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem').NtfsDisable8dot3NameCreation
@@ -219,6 +249,7 @@ $sp = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\S
 Set-Reg $sp '01' 1; Set-Reg $sp '2048' 30; Set-Reg $sp '04' 1; Set-Reg $sp '08' 1; Set-Reg $sp '256' 30; Set-Reg $sp '32' 0
 Log '  [104] Sensor de Armazenamento: mensal, temporarios e lixeira com mais de 30 dias'
 $antes = (Get-PSDrive C).Free
+}
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 1
 Remove-Item "$env:LOCALAPPDATA\Microsoft\Windows\Explorer\thumbcache_*.db","$env:LOCALAPPDATA\Microsoft\Windows\Explorer\iconcache_*.db" -Force -ErrorAction SilentlyContinue
 foreach ($p in 'C:\Windows\Minidump','C:\Windows\LiveKernelReports','C:\ProgramData\Microsoft\Windows\WER\ReportArchive','C:\ProgramData\Microsoft\Windows\WER\ReportQueue',"$env:LOCALAPPDATA\CrashDumps",'C:\Windows\Logs\CBS') {
@@ -230,11 +261,12 @@ Log ("  [101] dumps, relatorios de erro, cache de miniaturas, cache de entrega e
 Salvar
 
 # ================= 8. REDE =================
+if (-not (Pular 'rodada3.8')) {
 Log '8. Rede:'
 $bk.extra.netbios = @()
-Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces' -ErrorAction SilentlyContinue | ForEach-Object {
+if (-not $op.manterRede) { Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces' -ErrorAction SilentlyContinue | ForEach-Object {
   $bk.extra.netbios += [ordered]@{ path = $_.PSPath; valor = (Get-ItemProperty $_.PSPath).NetbiosOptions }
-  Set-ItemProperty $_.PSPath NetbiosOptions 2 }
+  Set-ItemProperty $_.PSPath NetbiosOptions 2 } }
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' 'EnableMulticast' 0
 Log '  [110] NetBIOS sobre TCP/IP e LLMNR desligados'
 $v6 = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'
@@ -251,9 +283,11 @@ foreach ($n in (Get-NetAdapter -Physical -ErrorAction SilentlyContinue)) {
     Disable-NetAdapterPowerManagement -Name $n.Name -NoRestart -ErrorAction SilentlyContinue
     Log "  [112] economia de energia desligada: $($n.Name) (vale apos reiniciar)" }
 }
+}
 Salvar
 
 # ================= 9. BOOT, DEFENDER, WINDOWS UPDATE =================
+if (-not (Pular 'rodada3.9')) {
 Log '9. Boot / Defender / Windows Update:'
 $bk.extra.bcdTimeout = [regex]::Match(((bcdedit /enum '{bootmgr}') -join ' '), 'timeout\s+(\d+)').Groups[1].Value
 bcdedit /timeout 3 | Out-Null
@@ -267,9 +301,11 @@ $wu = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
 Set-Reg $wu 'DeferFeatureUpdates' 1; Set-Reg $wu 'DeferFeatureUpdatesPeriodInDays' 365
 Set-Reg "$wu\AU" 'NoAutoRebootWithLoggedOnUsers' 1
 Log '  [136][138][139][140] horario ativo 8h-2h, recursos adiados 365 dias (seguranca continua), sem reinicio com usuario logado'
+}
 Salvar
 
 # ================= 10. IDENTIDADE XPC BOOSTER OS =================
+if (-not (Pular 'rodada3.10')) {
 Log '10. Identidade:'
 $papel = Get-ChildItem 'C:\Windows\Web\Wallpaper\XPC Booster' -Filter 'xpc-1-*.png' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($papel -and $op.papelParede) {
@@ -305,6 +341,7 @@ Set-Reg 'HKCU:\Software\Microsoft\Windows\DWM' 'AccentColor' $abgr 'DWord'
 Set-Reg 'HKCU:\Software\Microsoft\Windows\DWM' 'ColorizationColor' $argb 'DWord'
 Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' 'ColorPrevalence' 0
 Log '  [144] cor de destaque ciano'
+}
 }
 Salvar
 

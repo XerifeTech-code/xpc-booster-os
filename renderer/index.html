@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; frame-src http://localhost:*">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XPC Booster OS</title>
 <link rel="stylesheet" href="style.css">
@@ -22,11 +22,18 @@
     <li data-passo="aplicando" data-i18n="passo.aplicando">Aplicando</li>
     <li data-passo="pronto" data-i18n="passo.pronto">Pronto</li>
   </ol>
+  <div class="atu oculto" id="atu">
+    <div class="atu-t" id="atu-t"></div>
+    <button class="mini" id="btn-atu" data-i18n="atu.instalar">Atualizar agora</button>
+    <div class="pequeno" id="atu-estado"></div>
+  </div>
   <div class="rodape">
     <label class="idioma"><span data-i18n="idioma">Idioma</span> <select id="idioma"></select></label>
     <div class="credito" data-i18n-html="credito">Criado por <b>Xerife Tech</b></div>
+    <div class="gratis" data-i18n="gratis.lateral">Grátis e completo, sem versão paga.</div>
     <button class="link" data-abrir="canal">youtube.com/@xerifetech</button>
     <div class="versao" id="versao"></div>
+    <button class="link oculto" id="btn-tenho-chave" data-i18n="apoio.tenhoChave">Tenho uma chave sem anúncios</button>
   </div>
 </aside>
 
@@ -37,6 +44,15 @@
       <div class="hero-txt">
         <h1>XPC BOOSTER <span>OS</span></h1>
         <p data-i18n="hero.p">Deixa o Windows 10 e 11 tão leve quanto o Windows 7, sem perder o visual do Windows 11. Centenas de ajustes testados em um PC fraco de verdade.</p>
+      </div>
+    </div>
+    <div class="estado-aplicado oculto" id="ja-aplicado">
+      <div class="ja-txt"><b data-i18n="ja.t">O XPC Booster OS já foi aplicado neste PC</b> <span id="ja-aplicado-data"></span>. <span data-i18n="ja.d">Você pode aplicar de novo (só as etapas que faltam) ou desfazer.</span>
+        <div class="pequeno" id="vigia-linha"></div></div>
+      <div class="ja-botoes">
+        <button class="sec" id="btn-ver-resultado" data-i18n="btn.antesDepois">Antes × Depois</button>
+        <button class="sec" id="btn-desfazer-etapas" data-i18n="btn.desfazerEtapa">Desfazer por etapa</button>
+        <button class="sec" id="btn-desfazer" data-i18n="btn.desfazer">Desfazer tudo</button>
       </div>
     </div>
     <div class="cartao alerta">
@@ -53,10 +69,6 @@
       <p data-i18n-html="termo.p">O XPC Booster OS mexe em configurações profundas do Windows. <b>Use por sua conta e risco.</b> A Xerife Tech não se responsabiliza por perda de dados, falhas, programas que deixem de funcionar ou qualquer outro problema causado pelo uso deste programa. Faça backup dos seus arquivos importantes antes de continuar.</p>
       <label class="aceite"><input type="checkbox" id="aceito"> <span data-i18n="termo.aceite">Li o aviso e aceito usar por minha conta e risco</span></label>
     </div>
-    <div class="estado-aplicado oculto" id="ja-aplicado">
-      <div><b data-i18n="ja.t">O XPC Booster OS já foi aplicado neste PC</b> <span id="ja-aplicado-data"></span>. <span data-i18n="ja.d">Você pode aplicar de novo (só as etapas que faltam) ou desfazer tudo.</span></div>
-      <button class="sec" id="btn-desfazer" data-i18n="btn.desfazer">Desfazer tudo</button>
-    </div>
     <div class="acoes"><button class="pri" id="btn-comecar" disabled data-i18n="btn.comecar">Começar</button></div>
   </section>
 
@@ -71,8 +83,17 @@
   <!-- 3. OPCOES -->
   <section class="tela oculto" id="tela-opcoes">
     <h1 class="titulo" data-i18n="op.titulo">Opções</h1>
+    <h3 class="sub-h" data-i18n="perfil.h">Perfil</h3>
+    <div class="perfis" id="perfis"></div>
+    <div class="linha-botoes cfg"><button class="mini" id="btn-cfg-carregar" data-i18n="cfg.carregar">Carregar configuração</button><button class="mini" id="btn-cfg-salvar" data-i18n="cfg.salvar">Salvar configuração</button><span class="pequeno" data-i18n="cfg.dica">Use o mesmo arquivo em vários PCs.</span></div>
     <p class="explica" data-i18n-html="op.explica">Já vem marcado na <b>otimização máxima</b>. Mude só o que quiser. O resto (centenas de ajustes de serviços, tarefas, registro, energia, memória, disco, rede e privacidade) é aplicado sempre.</p>
     <div id="opcoes"></div>
+    <details class="avancado" id="avancado">
+      <summary><b data-i18n="av.titulo">Modo avançado</b> <span class="pequeno" id="av-resumo"></span></summary>
+      <p class="pequeno" data-i18n="av.explica">Cada caixa é um grupo de ajustes do motor. Desmarque o que não quiser que seja mexido. Os itens embaixo de cada grupo são os ajustes que ele faz (com o número de cada um).</p>
+      <div class="linha-botoes"><button class="mini" id="av-todos" data-i18n="av.todos">Marcar todos</button><button class="mini" id="av-expandir" data-i18n="av.expandir">Mostrar os ajustes</button></div>
+      <div id="av-lista"></div>
+    </details>
     <div class="acoes"><button class="sec" data-ir="pc" data-i18n="btn.voltar">Voltar</button><button class="pri" data-ir="programas" data-i18n="btn.programas">Programas</button></div>
   </section>
 
@@ -80,7 +101,9 @@
   <section class="tela oculto" id="tela-programas">
     <h1 class="titulo" data-i18n="prog.titulo">Programas para instalar</h1>
     <p class="explica" data-i18n="prog.explica">Opcional. Instalados pelo winget, direto dos sites oficiais, no fim da otimização. Precisa de internet.</p>
-    <div class="linha-botoes"><button class="mini" id="prog-nenhum" data-i18n="prog.nenhum">Desmarcar todos</button><button class="mini" id="prog-padrao" data-i18n="prog.sugestao">Sugestão</button></div>
+    <div class="linha-botoes"><button class="mini" id="prog-nenhum" data-i18n="prog.nenhum">Desmarcar todos</button><button class="mini" id="prog-padrao" data-i18n="prog.sugestao">Sugestão</button>
+      <span class="sep"></span><span class="pequeno" data-i18n="prog.pacotes">Pacotes:</span>
+      <button class="mini pac" data-pacote="gamer" data-i18n="pac.gamer">Gamer</button><button class="mini pac" data-pacote="escritorio" data-i18n="pac.escritorio">Escritório</button><button class="mini pac" data-pacote="estudante" data-i18n="pac.estudante">Estudante</button></div>
     <div id="programas"></div>
     <div class="acoes"><button class="sec" data-ir="opcoes" data-i18n="btn.voltar">Voltar</button><button class="pri" data-ir="revisao" data-i18n="btn.revisar">Revisar</button></div>
   </section>
@@ -88,7 +111,13 @@
   <!-- 5. REVISAO -->
   <section class="tela oculto" id="tela-revisao">
     <h1 class="titulo" data-i18n="rev.titulo">Revisão</h1>
+    <div id="conferencias"></div>
     <div id="revisao"></div>
+    <div class="cartao previa" id="previa-cartao">
+      <div class="previa-topo"><div><h2 data-i18n="prev.h">Prévia neste PC</h2><p class="pequeno" data-i18n="prev.d">Veja o que vai mudar no seu Windows antes de aplicar. Nada é alterado.</p></div>
+        <button class="sec" id="btn-previa" data-i18n="prev.btn">Ver prévia</button></div>
+      <div id="previa"></div>
+    </div>
     <div class="cartao alerta oculto" id="adulteracao">
       <h2 data-i18n="adult.h">Falta 1 passo para desligar o Defender</h2>
       <p data-i18n-html="adult.p">O Windows não deixa nenhum programa desligar o antivírus enquanto a <b>Proteção contra Adulteração</b> estiver ligada. Abra a tela abaixo, desligue essa opção e volte aqui.</p>
@@ -115,6 +144,7 @@
       <div class="acao-atual" id="acao-atual"></div>
       <div class="vivo" id="vivo"></div>
     </div>
+    <div class="anuncio-caixa oculto" data-formato="728x90"></div>
     <ol class="lista-etapas" id="lista-etapas"></ol>
     <details class="log" open><summary data-i18n="apl.detalhes">Detalhes</summary><pre id="log"></pre></details>
   </section>
@@ -125,14 +155,66 @@
     <div class="cartao" id="pronto-resumo"></div>
     <div class="cartao">
       <p data-i18n-html="pronto.reinicie"><b>Reinicie o PC</b> para valer tudo (serviços, svchost, boot e hibernação só mudam depois de reiniciar).</p>
-      <div class="linha-botoes"><button class="pri" id="btn-reiniciar" data-i18n="btn.reiniciar">Reiniciar agora</button><button class="sec" data-abrir="logs" data-i18n="btn.logs">Ver logs e backups</button><button class="sec" data-ir="aviso" data-i18n="btn.inicio">Início</button></div>
+      <p class="pequeno" id="pronto-depois" data-i18n="pronto.depois">Depois de reiniciar, o XPC Booster OS abre sozinho uma vez com o Antes × Depois do seu PC.</p>
+      <div class="linha-botoes"><button class="pri" id="btn-reiniciar" data-i18n="btn.reiniciar">Reiniciar agora</button><button class="sec" id="btn-relatorio-pronto" data-i18n="btn.relatorio">Relatório</button><button class="sec" data-abrir="logs" data-i18n="btn.logs">Ver logs e backups</button><button class="sec" data-ir="aviso" data-i18n="btn.inicio">Início</button></div>
     </div>
+    <div class="anuncio-caixa oculto" data-formato="468x60"></div>
+  </section>
+
+  <!-- ANTES x DEPOIS (fora dos passos) -->
+  <section class="tela oculto" id="tela-resultado">
+    <h1 class="titulo" data-i18n="res.titulo">Antes × Depois</h1>
+    <div id="res-carregando" class="cartao" data-i18n="res.medindo">Medindo o seu PC agora...</div>
+    <div id="res-quadro" class="res-quadro oculto">
+      <div class="res-cab"><img src="img/icone.png" alt=""><div><div class="nome">XPC BOOSTER <b>OS</b></div><div class="pequeno" id="res-pc"></div></div><div class="res-dest" id="res-destaque"></div></div>
+      <div class="res-grade" id="res-grade"></div>
+      <div class="res-rodape"><span data-i18n="res.rodape">Medido pelo próprio XPC Booster OS</span> · xerifetech.com</div>
+    </div>
+    <p class="pequeno" id="res-nota"></p>
+    <div class="cartao" id="res-vigia"></div>
+    <div class="linha-botoes">
+      <button class="pri" id="btn-res-imagem" data-i18n="res.imagem">Salvar imagem para compartilhar</button>
+      <button class="sec" id="btn-res-relatorio" data-i18n="btn.relatorio">Relatório</button>
+      <button class="sec" id="btn-res-medir" data-i18n="res.medir">Medir de novo</button>
+      <button class="sec" id="btn-res-vigia" data-i18n="res.vigiaAgora">Verificar atualizações do Windows agora</button>
+      <button class="sec" data-ir="aviso" data-i18n="btn.inicio">Início</button>
+    </div>
+    <div class="anuncio-caixa oculto" data-formato="468x60"></div>
   </section>
 </main>
+
+<!-- Desfazer por etapa -->
+<div class="modal oculto" id="modal-desfazer">
+  <div class="caixa">
+    <h2 data-i18n="desf.h">Desfazer por etapa</h2>
+    <p class="pequeno" data-i18n="desf.d">Marque só o que você quer voltar ao que era. O resto continua otimizado.</p>
+    <div id="desf-lista"></div>
+    <div class="linha-botoes fim"><button class="sec" id="desf-cancelar" data-i18n="btn.cancelar">Cancelar</button><button class="pri" id="desf-ok" data-i18n="desf.ok">Desfazer marcadas</button></div>
+  </div>
+</div>
+
+<!-- Apoio: tirar anúncios -->
+<div class="modal oculto" id="apoio">
+  <div class="caixa">
+    <h2 data-i18n="apoio.h">Tirar os anúncios</h2>
+    <p data-i18n-html="apoio.p">O XPC Booster OS <b>não é pago</b>: ele é e continua <b>grátis e completo</b>, com tudo liberado. Os anúncios são dos <b>patrocinadores</b>. Com um Pix de apoio de <b>R$ 10</b> você recebe uma <b>chave</b> que tira os anúncios deste e de qualquer outro computador seu.</p>
+    <div class="apoio-pix oculto" id="apoio-pagar">
+      <div class="qr" id="apoio-qr"></div>
+      <div><div class="valor">R$ 10</div><p class="pequeno" id="apoio-estado"></p><button class="sec" id="apoio-copiar" disabled data-i18n="apoio.copiar">Copiar código Pix</button></div>
+    </div>
+    <div class="apoio-ok oculto" id="apoio-ok"></div>
+    <details class="apoio-chave"><summary data-i18n="apoio.tenhoChave">Tenho uma chave sem anúncios</summary>
+      <div class="linha-botoes"><input id="apoio-chave" placeholder="XRF-XXXX-XXXX-XXXX-XXXX" maxlength="30"><button class="sec" id="apoio-usar" data-i18n="apoio.usar">Usar chave</button></div>
+      <p class="pequeno" id="apoio-chave-estado"></p>
+    </details>
+    <div class="linha-botoes fim"><button class="sec" id="apoio-fechar" data-i18n="apoio.agoraNao">Agora não</button><button class="pri" id="apoio-quero" data-i18n="apoio.quero">Quero apoiar com Pix</button></div>
+  </div>
+</div>
 
 <div class="toast oculto" id="toast"></div>
 <script src="i18n.js"></script>
 <script src="progresso.js"></script>
+<script src="resultado.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

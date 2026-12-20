@@ -4,6 +4,22 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $pasta = Join-Path $env:ProgramData 'XPC Booster OS'
 $op = Get-Content -LiteralPath $env:XPCOS_OPCOES -Raw -Encoding UTF8 | ConvertFrom-Json
+# modo avancado: grupos desmarcados pela pessoa ficam em $op.pular
+function Pular($s) { if ($op -and $op.pular -and (@($op.pular) -contains $s)) { Log "  (grupo $s pulado: desmarcado no modo avancado)"; return $true }; return $false }
+# apps que a pessoa pediu para manter (Xbox, Outlook/Teams, OneDrive)
+function Extras-Manter {
+  $x = @()
+  if ($op.manterXbox) { $x += 'Microsoft.GamingApp','Microsoft.XboxGamingOverlay','Microsoft.XboxGameOverlay','Microsoft.XboxIdentityProvider','Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI','Microsoft.XboxApp' }
+  if ($op.manterOutlookTeams) { $x += 'Microsoft.OutlookForWindows','MSTeams','MicrosoftTeams','Microsoft.Todos' }
+  if ($op.manterOneDrive) { $x += 'Microsoft.OneDriveSync' }
+  $x
+}
+# servicos que ficam como estao por causa das opcoes (rede de escritorio, Xbox)
+function Protegido($nome) {
+  if ($op.manterRede -and $nome -in 'LanmanServer','LanmanWorkstation','lmhosts','FDResPub','fdPHost','SSDPSRV','upnphost','NetBT','Browser') { Log "  $nome mantido (compartilhamento de rede)"; return $true }
+  if ($op.manterXbox -and $nome -match '^(Xbl|Xbox)') { return $true }
+  return $false
+}
 New-Item -ItemType Directory -Force $pasta | Out-Null
 $logArq = Join-Path $pasta 'rodada5.log'
 $bkArq  = Join-Path $pasta 'backup-rodada5.json'
@@ -31,6 +47,7 @@ function Del-Reg($path, $name) {
   Remove-ItemProperty $path -Name $name -ErrorAction SilentlyContinue
 }
 function Set-Svc($nome, $tipo, $motivo) {
+  if (Protegido $nome) { return }
   $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$nome"
   if (-not (Test-Path $k)) { return }
   $antes = (Get-ItemProperty $k).Start
@@ -69,6 +86,7 @@ Salvar
 
 
 # ---------- Grupo 30: processos residentes ----------
+if (-not (Pular 'rodada5.30')) {
 Log 'Grupo 30 - processos residentes'
 Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration' 'IsResumeAllowed' 0
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent' 'DisableCrossDeviceResume' 1
@@ -91,9 +109,11 @@ Log '  [404] historico de digitacao e insights do teclado off'
 Del-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' 'SecurityHealth'
 Log '  [405] icone da Seguranca do Windows fora da inicializacao (protecao continua)'
 Set-Svc 'wmiApSrv' 'Disabled' '[406] adaptador de desempenho WMI'
+}
 Salvar
 
 # ---------- Grupo 31: servicos ----------
+if (-not (Pular 'rodada5.31')) {
 Log 'Grupo 31 - servicos'
 Set-Svc 'TrkWks' 'Disabled' '[411] rastreio de atalhos em rede'
 if ($ssd) { Set-Svc 'SysMain' 'Disabled' '[412] SysMain em SSD' }
@@ -116,11 +136,13 @@ Set-Svc 'webthreatdefsvc' 'Manual' '[426]'
 Set-Svc 'DoSvc' 'Manual' '[427]'
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' 0
 Set-Svc 'StorSvc' 'Manual' '[429]'
-foreach ($s in 'MapsBroker','lfsvc','PhoneSvc','SharedAccess','icssvc','WalletService','SEMgrSvc','wisvc','XblAuthManager','XblGameSave','XboxNetApiSvc','RetailDemo','Fax','CscService') { Set-Svc $s 'Disabled' '[439][505]' }
+foreach ($s in (@('MapsBroker','lfsvc','PhoneSvc','SharedAccess','icssvc','WalletService','SEMgrSvc','wisvc','XblAuthManager','XblGameSave','XboxNetApiSvc','RetailDemo','Fax','CscService') | Where-Object { -not ($op.manterXbox -and $_ -match '^Xb') })) { Set-Svc $s 'Disabled' '[439][505]' }
 Set-Svc 'CSC' 'Disabled' '[505] driver de Arquivos Offline'
+}
 Salvar
 
 # ---------- Grupo 33: tarefas ----------
+if (-not (Pular 'rodada5.33')) {
 Log 'Grupo 33 - tarefas'
 $pastas = '\Microsoft\Windows\Application Experience\','\Microsoft\Windows\Customer Experience Improvement Program\','\Microsoft\Windows\DiskFootprint\',
   '\Microsoft\Windows\Feedback\Siuf\','\Microsoft\Windows\Location\','\Microsoft\Windows\Maps\','\Microsoft\Windows\Maintenance\','\Microsoft\Windows\CloudExperienceHost\',
@@ -138,9 +160,11 @@ foreach ($t in '\Microsoft\Windows\StateRepository\MaintenanceTasks','\Microsoft
   if ($t -like '*ScheduledDefrag' -and $ssd) { continue }   # em SSD o ScheduledDefrag faz o ReTrim: fica
   Desliga-Tarefa $t
 }
+}
 Salvar
 
 # ---------- Grupo 34: CPU e latencia ----------
+if (-not (Pular 'rodada5.34')) {
 Log 'Grupo 34 - CPU e latencia'
 # [459] MSI so onde o driver ja declara suporte (chave MessageSignaledInterruptProperties existe)
 $msi = @()
@@ -181,9 +205,11 @@ foreach ($e in 'CompatTelRunner.exe','DeviceCensus.exe') {
 Log '  [470] executaveis de telemetria bloqueados (CompatTelRunner, DeviceCensus)'
 Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' 'EnergyEstimationEnabled' 0
 Log '  [471] estimativa de energia por app off'
+}
 Salvar
 
 # ---------- Grupo 35: disco ----------
+if (-not (Pular 'rodada5.35')) {
 Log 'Grupo 35 - disco'
 $q = { param($n) ((fsutil behavior query $n) -join ' ') -replace '.*=\s*(\d+).*', '$1' }
 $bk.extra.fsutil = [ordered]@{ memoryusage = (& $q memoryusage); mftzone = (& $q mftzone); dot3 = ((fsutil 8dot3name query C:) -join ' ') }
@@ -200,9 +226,11 @@ Log '  [448][481] fila de relatorios de erro apagada'
 Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' 'Max Cached Icons' '4096' 'String'
 Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' 'NoNetCrawling' 1
 Log '  [482][483] cache de icones maior + Explorer sem varrer rede'
+}
 Salvar
 
 # ---------- Grupo 36: resposta da interface ----------
+if (-not (Pular 'rodada5.36')) {
 Log 'Grupo 36 - interface'
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
 Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'DelayedDesktopSwitchTimeout' 0
@@ -224,9 +252,11 @@ Set-Reg 'HKCU:\Software\Microsoft\Input\Settings' 'EnableHwkbTextPrediction' 0
 Set-Reg $adv 'MultiTaskingAltTabFilter' 3
 Set-Reg $adv 'EnableSnapBar' 0
 Log '  [485]-[492] logon sem espera, sem Visao de Tarefas, sem dicas/boas-vindas, Iniciar sem recentes/recomendados, Alt+Tab so janelas'
+}
 Salvar
 
 # ---------- Grupo 37: apps que sobraram ----------
+if (-not (Pular 'rodada5.37')) {
 Log 'Grupo 37 - apps'
 $cop = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Copilot'
 foreach ($c in $cop) {
@@ -244,6 +274,7 @@ foreach ($c in (Get-WindowsCapability -Online | Where-Object { $_.State -eq 'Ins
 $manter = 'Microsoft.WindowsStore','Microsoft.StorePurchaseApp','Microsoft.DesktopAppInstaller','Microsoft.SecHealthUI','Microsoft.MicrosoftEdge.Stable',
   'Microsoft.AV1VideoExtension','Microsoft.AVCEncoderVideoExtension','Microsoft.HEIFImageExtension','Microsoft.HEVCVideoExtension','Microsoft.MPEG2VideoExtension',
   'Microsoft.RawImageExtension','Microsoft.VP9VideoExtensions','Microsoft.WebMediaExtensions','Microsoft.WebpImageExtension'
+$manter += Extras-Manter
 $sobra = Get-AppxPackage -AllUsers | Where-Object { -not $_.IsFramework -and -not $_.NonRemovable -and $_.SignatureKind -ne 'System' -and $manter -notcontains $_.Name -and $_.Name -notlike 'Microsoft.LanguageExperiencePack*' }
 foreach ($n in ($sobra | ForEach-Object Name | Sort-Object -Unique)) {
   foreach ($x in (Get-AppxPackage -AllUsers -Name $n)) { Remove-AppxPackage -Package $x.PackageFullName -AllUsers -ErrorAction SilentlyContinue }
@@ -252,9 +283,11 @@ foreach ($n in ($sobra | ForEach-Object Name | Sort-Object -Unique)) {
   Log ("  [499] app {0} -> {1}" -f $n, $(if ($ok) { 'removido' } else { 'FALHOU (preso ao sistema)' }))
 }
 if (-not $sobra) { Log '  [499] nenhum app removivel sobrando' }
+}
 Salvar
 
 # ---------- Grupo 38: drivers e boot ----------
+if (-not (Pular 'rodada5.38')) {
 Log 'Grupo 38 - drivers e boot'
 Set-Svc 'Beep' 'Disabled' '[505] driver Beep'
 if (-not $temVpn) { foreach ($s in 'Rasl2tp','RasPppoe','RasSstp','RasAgileVpn','PptpMiniport') { Set-Svc $s 'Manual' '[505] miniportas de VPN sem VPN' } }
@@ -269,6 +302,7 @@ Log '  [507] boot silencioso (quietboot)'
 $deg = Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 101..110 } -MaxEvents 40 -ErrorAction SilentlyContinue |
   ForEach-Object { $x = [xml]$_.ToXml(); $d = @{}; $x.Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }; "{0} {1} +{2} ms" -f $_.Id, ($d.FriendlyName, $d.Name, $d.FileName | Where-Object { $_ } | Select-Object -First 1), $d.DegradationTime } | Sort-Object -Unique
 Log ('  [510] degradadores do boot: ' + $(if ($deg) { $deg -join ' | ' } else { 'nenhum registrado' }))
+}
 Salvar
 
 Medir 'DEPOIS (sem reiniciar)'

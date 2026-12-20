@@ -4,6 +4,22 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $pasta = Join-Path $env:ProgramData 'XPC Booster OS'
 $op = Get-Content -LiteralPath $env:XPCOS_OPCOES -Raw -Encoding UTF8 | ConvertFrom-Json
+# modo avancado: grupos desmarcados pela pessoa ficam em $op.pular
+function Pular($s) { if ($op -and $op.pular -and (@($op.pular) -contains $s)) { Log "  (grupo $s pulado: desmarcado no modo avancado)"; return $true }; return $false }
+# apps que a pessoa pediu para manter (Xbox, Outlook/Teams, OneDrive)
+function Extras-Manter {
+  $x = @()
+  if ($op.manterXbox) { $x += 'Microsoft.GamingApp','Microsoft.XboxGamingOverlay','Microsoft.XboxGameOverlay','Microsoft.XboxIdentityProvider','Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI','Microsoft.XboxApp' }
+  if ($op.manterOutlookTeams) { $x += 'Microsoft.OutlookForWindows','MSTeams','MicrosoftTeams','Microsoft.Todos' }
+  if ($op.manterOneDrive) { $x += 'Microsoft.OneDriveSync' }
+  $x
+}
+# servicos que ficam como estao por causa das opcoes (rede de escritorio, Xbox)
+function Protegido($nome) {
+  if ($op.manterRede -and $nome -in 'LanmanServer','LanmanWorkstation','lmhosts','FDResPub','fdPHost','SSDPSRV','upnphost','NetBT','Browser') { Log "  $nome mantido (compartilhamento de rede)"; return $true }
+  if ($op.manterXbox -and $nome -match '^(Xbl|Xbox)') { return $true }
+  return $false
+}
 New-Item -ItemType Directory -Force $pasta | Out-Null
 $logArq = Join-Path $pasta 'rodada4.log'
 $bkArq  = Join-Path $pasta 'backup-rodada4.json'
@@ -24,6 +40,7 @@ function Set-Reg($path, $name, $value, $type = 'DWord') {
   if (-not $?) { Log "  AVISO: nao gravou $path\$name" }
 }
 function Set-Svc($nome, $tipo, $motivo) {
+  if (Protegido $nome) { return }
   $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$nome"
   if (-not (Test-Path $k)) { return }
   $antes = (Get-ItemProperty $k).Start
@@ -58,12 +75,15 @@ Log "=== RODADA 4 - inicio === build $build | SSD=$ssd | impressora fisica=$temI
 Medir 'ANTES'
 
 # ================= MENU DE CONTEXTO CLASSICO (pedido do usuario) =================
+if (-not (Pular 'rodada4.menu')) {
 if ($win11 -and $op.menuClassico) {
   $cm = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}'
   if (-not (Test-Path $cm)) { $bk.chaves += $cm; New-Item "$cm\InprocServer32" -Force | Out-Null; Set-Item "$cm\InprocServer32" -Value ''; Log '[28] menu do clique direito classico (completo e instantaneo)' }
 }
+}
 
 # ================= 14. IA DO WINDOWS =================
+if (-not (Pular 'rodada4.14')) {
 Log '14. IA do Windows:'
 $ai = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
 Set-Reg $ai 'AllowRecallEnablement' 0
@@ -81,9 +101,11 @@ Set-Reg $pp 'DisableCocreator' 1; Set-Reg $pp 'DisableGenerativeFill' 1; Set-Reg
 Set-Reg 'HKLM:\SOFTWARE\Policies\WindowsNotepad' 'DisableAIFeatures' 1
 Log '  [155][156] IA no Paint e no Bloco de Notas bloqueada'
 Set-Svc 'WSAIFabricSvc' 'Disabled' '[159] sem NPU'
+}
 Salvar
 
 # ================= 15. SERVICOS =================
+if (-not (Pular 'rodada4.15')) {
 Log '15. Servicos:'
 Set-Svc 'DusmSvc' 'Manual' '[161] uso de dados'
 $ndu = 'HKLM:\SYSTEM\CurrentControlSet\Services\Ndu'
@@ -114,9 +136,11 @@ foreach ($s in 'jhi_service','LMS','NvTelemetryContainer','AMD Crash Defender Se
 # [203] impressoras virtuais inuteis (Fax, OneNote, XPS) - mantem "Microsoft Print to PDF"
 foreach ($p in (Get-Printer -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(Fax|OneNote|Microsoft XPS Document Writer)' })) {
   $bk.extra.impressoras += @($p.Name); Remove-Printer -Name $p.Name -ErrorAction SilentlyContinue; Log "  [203] impressora virtual removida: $($p.Name)" }
+}
 Salvar
 
 # ================= 16. TAREFAS =================
+if (-not (Pular 'rodada4.16')) {
 Log '16. Tarefas agendadas:'
 '\Microsoft\Windows\Application Experience\StartupAppTask','\Microsoft\Windows\Diagnosis\Scheduled','\Microsoft\Windows\Diagnosis\RecommendedTroubleshootingScanner',
 '\Microsoft\Windows\DiskFootprint\Diagnostics','\Microsoft\Windows\InstallService\ScanForUpdates','\Microsoft\Windows\InstallService\ScanForUpdatesAsUser',
@@ -139,9 +163,11 @@ foreach ($t in (Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\Micros
   if ($exe) { $exe = [Environment]::ExpandEnvironmentVariables($exe.Trim('"')) }
   if ($exe -and ($exe -match '^[A-Za-z]:\\') -and -not (Test-Path $exe)) { Desliga-Tarefa ($t.TaskPath + $t.TaskName); Log "  [233] orfa (programa nao existe): $exe" }
 }
+}
 Salvar
 
 # ================= 17. RECURSOS OPCIONAIS =================
+if (-not (Pular 'rodada4.17')) {
 Log '17. Recursos opcionais e capacidades (demora):'
 $temIR = [bool]($pnp | Where-Object { $_.FriendlyName -match 'IR Camera|Infrared|Windows Hello' })
 $caps = Get-WindowsCapability -Online -ErrorAction SilentlyContinue | Where-Object State -eq 'Installed'
@@ -169,8 +195,10 @@ foreach ($f in 'Printing-XPSServices-Features','Printing-Foundation-InternetPrin
 }
 $virt = $feats | Where-Object { $_.FeatureName -match 'Hyper-V|VirtualMachinePlatform|Subsystem-Linux|Containers-DisposableClientVM|HypervisorPlatform' }
 if ($virt) { Log ("  [248] virtualizacao ligada (mantida, pode estar em uso): " + (($virt | ForEach-Object FeatureName) -join ', ')) } else { Log '  [248] Hyper-V/WSL/Sandbox ja desligados' }
+}
 
 # ================= 18. INICIALIZACAO E LOGIN =================
+if (-not (Pular 'rodada4.18')) {
 Log '18. Inicializacao e login:'
 $al = 'HKLM:\SYSTEM\CurrentControlSet\Control\WMI\Autologger'
 $loggers = @('AutoLogger-Diagtrack-Listener','SQMLogger','DiagLog','Cellcore','CloudExperienceHostOobe','SpoolerLogger','WiFiSession','LwtNetLog')
@@ -184,9 +212,11 @@ Log '  [258] animacao de boot simplificada'
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'EnableMmx' 0
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'EnableCdp' 0
 Log '  [268][269][347] Phone Link e Dispositivos Conectados desligados'
+}
 Salvar
 
 # ================= 19. INTERFACE LEVE (visual do Windows 11 mantido) =================
+if (-not (Pular 'rodada4.19')) {
 Log '19. Interface:'
 $dk = 'HKCU:\Control Panel\Desktop'
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
@@ -209,9 +239,11 @@ Add-Type -Namespace X -Name S -MemberDefinition '[DllImport("user32.dll")] publi
 $bk.extra.animacoesCliente = $true
 [X.S]::SystemParametersInfo(0x1043, 0, [IntPtr]::Zero, 3) | Out-Null   # SPI_SETCLIENTAREAANIMATION = falso
 Log '  [270][271][273][277][278][282][283][284][287][289][292][294][306] sem animacoes, sem rolagem suave, Finalizar tarefa na barra, Iniciar sem recentes/mais usados, pastas abrem rapido, teclado com resposta maxima, Configuracoes sem pagina de anuncios'
+}
 Salvar
 
 # ================= 20. MEMORIA =================
+if (-not (Pular 'rodada4.20')) {
 Log '20. Memoria:'
 $mmk = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'
 Set-Reg $mmk 'LargeSystemCache' 0
@@ -219,9 +251,11 @@ Set-Reg $mmk 'ClearPageFileAtShutdown' 0
 Set-Reg "$mmk\PrefetchParameters" 'EnablePrefetcher' 3
 if ($ssd) { Set-Reg "$mmk\PrefetchParameters" 'EnableSuperfetch' 0 }
 Log '  [298][299][302][303] cache para programas, desligamento rapido, prefetch mantido, superfetch off em SSD'
+}
 Salvar
 
 # ================= 21. DISCO =================
+if (-not (Pular 'rodada4.21')) {
 Log '21. Disco:'
 $antes = (Get-PSDrive C).Free
 foreach ($p in "$env:LOCALAPPDATA\D3DSCache","$env:LOCALAPPDATA\AMD\DxCache","$env:LOCALAPPDATA\AMD\DxcCache","$env:LOCALAPPDATA\AMD\GLCache","$env:LOCALAPPDATA\NVIDIA\DXCache","$env:LOCALAPPDATA\NVIDIA\GLCache") {
@@ -261,10 +295,12 @@ foreach ($grp in ($drv | Where-Object orig | Group-Object orig | Where-Object Co
   foreach ($velho in ($ord | Select-Object -Skip 1)) {
     $r = pnputil /delete-driver $velho.pub 2>&1
     if ($LASTEXITCODE -eq 0) { $bk.extra.driversApagados += @("$($velho.pub) $($velho.orig) $($velho.ver)"); Log "  [319] driver antigo apagado: $($velho.orig) $($velho.ver)" } } }
+}
 Salvar
 Log ("  limpeza parcial: {0:N2} GB" -f (((Get-PSDrive C).Free - $antes)/1GB))
 
 # ================= 23. TELEMETRIA =================
+if (-not (Pular 'rodada4.23')) {
 Log '23. Telemetria:'
 $ac = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppCompat'
 Set-Reg $ac 'AITEnable' 0; Set-Reg $ac 'DisableInventory' 1; Set-Reg $ac 'DisableUAR' 1; Set-Reg $ac 'DisablePCA' 1
@@ -283,9 +319,11 @@ Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\TabletPC' 'PreventHandwriting
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Maps' 'AutoDownloadAndUpdateMapData' 0
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Maps' 'AllowUntriggeredNetworkTrafficOnSettingsPage' 0
 Log '  [337]-[349] inventario, compatibilidade, metadados, fala online, permissoes de apps negadas, KMS, mensagens, area de transferencia na nuvem, escrita a mao, mapas'
+}
 Salvar
 
 # ================= 24. EDGE LEVE =================
+if (-not (Pular 'rodada4.24')) {
 Log '24. Microsoft Edge:'
 $e = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
 $edgeD = @{ EfficiencyModeEnabled = 1; SleepingTabsEnabled = 1; SleepingTabsTimeout = 300; HubsSidebarEnabled = 0; EdgeShoppingAssistantEnabled = 0; ShowMicrosoftRewards = 0
@@ -294,9 +332,11 @@ $edgeD = @{ EfficiencyModeEnabled = 1; SleepingTabsEnabled = 1; SleepingTabsTime
   NetworkPredictionOptions = 2; CopilotPageContext = 0; Microsoft365CopilotChatIconEnabled = 0; DiagnosticData = 0; PersonalizationReportingEnabled = 0; HardwareAccelerationModeEnabled = 1 }
 foreach ($k in $edgeD.Keys) { Set-Reg $e $k $edgeD[$k] }
 Log '  [154][296][350]-[361] Edge: modo eficiencia, abas dormindo 5 min, sem barra lateral/compras/Rewards/Copilot/noticias, sem pre-busca, diagnostico minimo'
+}
 Salvar
 
 # ================= 25. JOGOS =================
+if (-not (Pular 'rodada4.25')) {
 Log '25. Jogos:'
 $ug = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
 $atualDX = (Get-ItemProperty $ug -ErrorAction SilentlyContinue).DirectXUserGlobalSettings
@@ -304,25 +344,31 @@ $novoDX = if ($atualDX) { if ($atualDX -match 'SwapEffectUpgradeEnable') { $atua
 Set-Reg $ug 'DirectXUserGlobalSettings' $novoDX 'String'
 Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' 'GlobalTimerResolutionRequests' 1
 Log '  [362][363] otimizacao de jogos em janela e temporizador liberado'
+}
 Salvar
 
 # ================= 26. SEGURANCA SEM PESO =================
+if (-not (Pular 'rodada4.26')) {
 Log '26. Defender:'
 $mp = Get-MpPreference
 $bk.extra.defender = [ordered]@{ ScanScheduleDay = [int]$mp.ScanScheduleDay; ScanParameters = [int]$mp.ScanParameters; ScanOnlyIfIdleEnabled = $mp.ScanOnlyIfIdleEnabled; DisableArchiveScanning = $mp.DisableArchiveScanning }
 Set-MpPreference -ScanScheduleDay 1 -ScanParameters 1 -ScanOnlyIfIdleEnabled $true -DisableArchiveScanning $true -ErrorAction SilentlyContinue
 Log '  [371][372] varredura rapida semanal so com PC ocioso; .zip/.rar verificados ao abrir (protecao em tempo real continua)'
+}
 Salvar
 
 # ================= 27. WINDOWS UPDATE =================
+if (-not (Pular 'rodada4.27')) {
 Log '27. Windows Update:'
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'AllowMUUpdateService' 0
 Log '  [381] sem atualizacoes de outros produtos Microsoft (Windows e seguranca continuam)'
 $rs = (Dism.exe /Online /Get-ReservedStorageState) -join ' '
 if ($rs -match 'Enabled|Habilitad') { Dism.exe /Online /Set-ReservedStorageState /State:Disabled /Quiet | Out-Null; Log "  [380] armazenamento reservado: codigo $LASTEXITCODE (se falhar, repetir apos reiniciar)" }
+}
 Salvar
 
 # ================= 22. REDE (por ultimo: pode reconectar o Wi-Fi) =================
+if (-not (Pular 'rodada4.22')) {
 Log '22. Rede:'
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' 'DoHPolicy' 2
 Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters' 'MaxNegativeCacheTtl' 5
@@ -348,14 +394,17 @@ foreach ($n in (Get-NetAdapter -Physical -ErrorAction SilentlyContinue)) {
   }
   $bk.extra.nic += $reg
 }
+}
 Salvar
 
 # ================= LIMPEZA PESADA (por ultimo, demora) =================
+if (-not (Pular 'rodada4.limpeza')) {
 if ($op.limpezaProfunda) {
 Log '21. Limpeza de componentes com ResetBase (demora, atualizacoes antigas nao poderao ser desinstaladas)...'
 $antes = (Get-PSDrive C).Free
 Dism.exe /Online /Cleanup-Image /StartComponentCleanup /ResetBase /Quiet | Out-Null
 Log ("  [307] ResetBase: codigo $LASTEXITCODE, {0:N2} GB liberados" -f (((Get-PSDrive C).Free - $antes)/1GB))
+}
 }
 
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue

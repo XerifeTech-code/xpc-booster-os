@@ -3,6 +3,22 @@
 $ErrorActionPreference = 'Continue'
 $pasta = Join-Path $env:ProgramData 'XPC Booster OS'
 $op = Get-Content -LiteralPath $env:XPCOS_OPCOES -Raw -Encoding UTF8 | ConvertFrom-Json
+# modo avancado: grupos desmarcados pela pessoa ficam em $op.pular
+function Pular($s) { if ($op -and $op.pular -and (@($op.pular) -contains $s)) { Log "  (grupo $s pulado: desmarcado no modo avancado)"; return $true }; return $false }
+# apps que a pessoa pediu para manter (Xbox, Outlook/Teams, OneDrive)
+function Extras-Manter {
+  $x = @()
+  if ($op.manterXbox) { $x += 'Microsoft.GamingApp','Microsoft.XboxGamingOverlay','Microsoft.XboxGameOverlay','Microsoft.XboxIdentityProvider','Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI','Microsoft.XboxApp' }
+  if ($op.manterOutlookTeams) { $x += 'Microsoft.OutlookForWindows','MSTeams','MicrosoftTeams','Microsoft.Todos' }
+  if ($op.manterOneDrive) { $x += 'Microsoft.OneDriveSync' }
+  $x
+}
+# servicos que ficam como estao por causa das opcoes (rede de escritorio, Xbox)
+function Protegido($nome) {
+  if ($op.manterRede -and $nome -in 'LanmanServer','LanmanWorkstation','lmhosts','FDResPub','fdPHost','SSDPSRV','upnphost','NetBT','Browser') { Log "  $nome mantido (compartilhamento de rede)"; return $true }
+  if ($op.manterXbox -and $nome -match '^(Xbl|Xbox)') { return $true }
+  return $false
+}
 New-Item -ItemType Directory -Force $pasta | Out-Null
 $logArq = Join-Path $pasta 'rodada2.log'
 $bkArq  = Join-Path $pasta 'backup-rodada2.json'
@@ -22,6 +38,7 @@ function Set-Reg($path, $name, $value, $type = 'DWord') {
   if (-not $?) { Log "  AVISO: nao gravou $path\$name" }
 }
 function Set-Svc($nome, $tipo, $motivo) {
+  if (Protegido $nome) { return }
   $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$nome"
   if (-not (Test-Path $k)) { return }
   $antes = (Get-ItemProperty $k).Start
@@ -48,12 +65,14 @@ Log '=== RODADA 2 - inicio ==='
 Medir 'ANTES'
 
 # ---------- A. APPS: fica so a Loja (+ pecas que a Loja/seguranca/codecs precisam) ----------
+if (-not (Pular 'rodada2.a')) {
 Log 'A. Apps:'
 $manter = 'Microsoft.WindowsStore','Microsoft.StorePurchaseApp','Microsoft.DesktopAppInstaller','Microsoft.SecHealthUI','Microsoft.MicrosoftEdge.Stable',
   'Microsoft.AV1VideoExtension','Microsoft.AVCEncoderVideoExtension','Microsoft.HEIFImageExtension','Microsoft.HEVCVideoExtension','Microsoft.MPEG2VideoExtension',
   'Microsoft.RawImageExtension','Microsoft.VP9VideoExtensions','Microsoft.WebMediaExtensions','Microsoft.WebpImageExtension'
 if (-not $op.manterLoja) { $manter = @($manter | Where-Object { $_ -notin 'Microsoft.WindowsStore','Microsoft.StorePurchaseApp' }) }
 if ($op.manterBasicos) { $manter += 'Microsoft.WindowsCalculator','Microsoft.WindowsNotepad','Microsoft.Paint','Microsoft.ScreenSketch','Microsoft.Windows.Photos','Microsoft.WindowsTerminal' }
+$manter += Extras-Manter
 $todos = Get-AppxPackage -AllUsers | Where-Object { -not $_.IsFramework -and -not $_.NonRemovable -and $_.SignatureKind -ne 'System' -and $manter -notcontains $_.Name -and $_.Name -notlike 'Microsoft.LanguageExperiencePack*' }
 foreach ($n in ($todos | ForEach-Object Name | Sort-Object -Unique)) {
   $bk.apps += $n
@@ -73,6 +92,7 @@ $fa = 'HKLM:\SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociatio
 foreach ($e in '.jpg','.jpeg','.png','.bmp','.gif','.jfif','.dib','.jpe') { Set-Reg $fa $e 'PhotoViewer.FileAssoc.Tiff' 'String' }
 Log '  Visualizador de Fotos do Windows (classico) liberado para jpg/png/bmp/gif'
 
+if (-not $op.manterOneDrive) {
 # OneDrive (programa)
 $od = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe' -ErrorAction SilentlyContinue
 if ($od) {
@@ -84,8 +104,11 @@ if ($od) {
   foreach ($exe in "$env:SystemRoot\System32\OneDriveSetup.exe", "$env:SystemRoot\SysWOW64\OneDriveSetup.exe") { if (Test-Path $exe) { Stop-Process -Name OneDrive -Force -ErrorAction SilentlyContinue; Start-Process $exe -ArgumentList '/uninstall' -Wait; $bk.onedrive = 'sistema'; Log '  OneDrive desinstalado'; break } }
 }
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' 1
+} else { Log '  OneDrive mantido' }
+}
 
 # ---------- B. Iniciar sem propaganda (LinkedIn/WhatsApp/Adobe Express...) e sem reinstalacao silenciosa ----------
+if (-not (Pular 'rodada2.b')) {
 Log 'B. Iniciar e propaganda:'
 $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
 foreach ($v in 'ContentDeliveryAllowed','FeatureManagementEnabled','OemPreInstalledAppsEnabled','PreInstalledAppsEnabled','PreInstalledAppsEverEnabled',
@@ -130,12 +153,16 @@ if (Test-Path "$smLocal\start2.bin") {
   Remove-ItemProperty $pm -Name 'ConfigureStartPins','ConfigureStartPins_ProviderSet','ConfigureStartPins_WinningProvider' -ErrorAction SilentlyContinue
   Log '  Fixados do Iniciar: Explorador, Configuracoes, Loja, Edge (propagandas removidas; usuario pode editar)'
 }
+}
 
 # ---------- C. SVCHOST: agrupar servicos (menos processos) ----------
+if (-not (Pular 'rodada2.c')) {
 Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control' 'SvcHostSplitThresholdInKB' 0x04000000
 Log 'C. SvcHostSplitThresholdInKB = 0x04000000 (vale apos reiniciar)'
+}
 
 # ---------- D. SERVICOS nao essenciais -> Manual (iniciam sozinhos se algo precisar) ----------
+if (-not (Pular 'rodada2.d')) {
 Log 'D. Servicos:'
 Set-Svc 'AMD External Events Utility' 'Manual' 'eventos de teclas AMD'
 Set-Svc 'CDPSvc' 'Manual' 'dispositivos conectados'
@@ -164,8 +191,10 @@ Set-Svc 'MessagingService' 'Manual' 'mensagens'
 # Spooler so vai para manual se nao houver impressora fisica/rede
 $fisicas = Get-Printer -ErrorAction SilentlyContinue | Where-Object { $_.PortName -notmatch '^(PORTPROMPT:|nul:|FILE:|XPS|SHRFAX:|ONENOTE|PDF)' }
 if (-not $fisicas) { Set-Svc 'Spooler' 'Manual' 'sem impressora fisica' } else { Log '  Spooler mantido (ha impressora)' }
+}
 
 # ---------- E. TAREFAS de telemetria ----------
+if (-not (Pular 'rodada2.e')) {
 Log 'E. Tarefas agendadas de telemetria:'
 '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser','\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp',
 '\Microsoft\Windows\Application Experience\ProgramDataUpdater','\Microsoft\Windows\Application Experience\MareBackup','\Microsoft\Windows\Application Experience\PcaPatchDbTask',
@@ -175,8 +204,10 @@ Log 'E. Tarefas agendadas de telemetria:'
 '\Microsoft\Windows\Windows Error Reporting\QueueReporting','\Microsoft\Windows\Maps\MapsUpdateTask','\Microsoft\Windows\Maps\MapsToastTask',
 '\Microsoft\Windows\CloudExperienceHost\CreateObjectTask','\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReporting',
 '\Microsoft\Windows\Flighting\OneSettings\RefreshCache','\Microsoft\Windows\Device Information\Device','\Microsoft\Windows\Device Information\Device User' | ForEach-Object { Desliga-Tarefa $_ }
+}
 
 # ---------- F. REGISTRO: menos atraso, mais resposta, mais estabilidade ----------
+if (-not (Pular 'rodada2.f')) {
 Log 'F. Registro de desempenho:'
 Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' 0x26
 $mm = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
@@ -208,6 +239,7 @@ Log '  prioridade do app em primeiro plano, multimidia/jogos, desligamento rapid
 $bk.fsutil.disablelastaccess = ((fsutil behavior query disablelastaccess) -join ' ')
 fsutil behavior set disablelastaccess 1 | Out-Null
 Log '  NTFS: sem gravar data de ultimo acesso'
+}
 
 $bk | ConvertTo-Json -Depth 6 | Out-File $bkArq -Encoding utf8
 Log "Backup salvo em $bkArq"

@@ -6,24 +6,28 @@
 // Duração esperada de cada etapa em segundos (medida no PC de teste, arredondada para cima).
 const PESOS = {
   ponto: 40, extras: 5, papel: 10, rodada1: 180, rodada2: 120, rodada3: 90, rodada4: 420,
-  rodada5: 120, rodada5b: 40, update: 10, defender: 20, edge: 90, programa: 75,
+  rodada5: 120, rodada5b: 40, update: 10, defender: 20, edge: 90, programa: 75, registro: 15, posformatacao: 10, vigia: 15,
 };
 
 // Mesma ordem e mesmos filtros do motor\executar.ps1.
 function planoEtapas(op) {
   const p = [];
   if (op.pontoRestauracao) p.push('ponto');
+  if (op.backupRegistro) p.push('registro');
   p.push('extras');
   if (op.papelParede) p.push('papel');
   p.push('rodada1', 'rodada2', 'rodada3', 'rodada4', 'rodada5', 'rodada5b');
   if (op.windowsUpdate === 'seguranca') p.push('update');
   if (op.defender === 'desligar') p.push('defender');
   if (op.edge === 'remover') p.push('edge');
+  if (op.mostrarOcultos || op.iconesDesktop || op.numLock || op.mouseSemAceleracao || op.netfx3) p.push('posformatacao');
   if (op.programas && op.programas.length) p.push('programas');
+  if (op.vigia) p.push('vigia');
   return p;
 }
 
 function pesoDe(chave, op) {
+  if (chave === 'posformatacao' && op && op.netfx3) return 120;
   if (chave === 'programas') return PESOS.programa * Math.max(1, (op && op.programas ? op.programas.length : 1));
   if (op && chave === 'rodada4' && op.limpezaProfunda === false) return 150;
   return PESOS[chave] || 30;

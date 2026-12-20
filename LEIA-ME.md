@@ -17,6 +17,16 @@ Criado por Xerife Tech — youtube.com/@xerifetech
 5. **Aplicar**: roda as etapas em ordem com barra de progresso e log. Cada etapa grava backup em `C:\ProgramData\XPC Booster OS\`.
 6. **Pronto**: reiniciar agora. Abrindo o programa de novo aparece **Desfazer tudo**.
 
+## Novidades da 1.3.0 (como funcionam por dentro)
+- **Antes × Depois**: `motor\medir.ps1` grava `medida-antes.json` na primeira aplicação; o `executar.ps1` agenda a tarefa "XPC Booster OS - resultado" (no próximo logon roda o exe com `--resultado`, mede de novo e se apaga).
+- **Perfis e modo avançado**: o `gerar-motor.ps1` envolve cada grupo das rodadas com `if (-not (Pular 'rodadaX.Y'))` e grava `motor\secoes.json` (51 grupos). Perfis em `src\opcoes.js` (`PERFIS`), nomes dos grupos em `src\secoes.js`.
+- **Opções de manter** (OneDrive, Xbox, Outlook/Teams, rede): ajudantes `Extras-Manter` e `Protegido` injetados nas rodadas.
+- **Prévia**: `motor\previa.ps1` (só leitura). **Cópia do registro**: `motor\registro.ps1`. **Pós-formatação**: `motor\posformatacao.ps1`.
+- **Vigia**: `motor\vigia.ps1` (tarefa "XPC Booster OS - vigia" como SYSTEM, no logon e domingo 13h). Só reaplica se mudou o build/UBR ou houve atualização instalada; manutenção a cada 6 dias.
+- **Desfazer por etapa**: `desfazer-tudo.ps1 -Etapas a,b`.
+- **Linha de comando**: `--aplicar --aceito-risco [--perfil] [--config] [--sem-programas] [--reiniciar]`, `--desfazer [--etapas]` (log em `silencioso.log`).
+- **Atualizador** (`src\atualizador.js`, Releases do GitHub), **anúncios** (`src\anuncio.js`, servidor local) e **chave de apoio** (`src\apoio.js`, Xerife Vendas, R$ 10). O programa continua grátis e completo.
+
 ## Idiomas
 Interface em pt-BR, en e es (`renderer\i18n.js`). Detecta pelo idioma do Windows; seletor na barra lateral (salvo no localStorage). Textos do HTML usam `data-i18n` / `data-i18n-html`; opções e programas são traduzidos pelo `id` (o texto pt fica no `src\opcoes.js`). O motor manda `##ETAPA|n|total|nome|chave` e a tela traduz pela chave; o log técnico continua em português. Instalador NSIS em 3 idiomas com `build\license_<idioma>.txt`. Prévia: `node test\gerar-preview.js`.
 

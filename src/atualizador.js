@@ -1,0 +1,132 @@
+// Atualizador automático: compara a versão do programa com a última versão (Release) do GitHub,
+// baixa o arquivo certo (instalador ou portátil), confere o SHA-256 publicado e troca a versão.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+
+const REPO = 'XerifeTech-code/xpc-booster-os';
+const API = `https://api.github.com/repos/${REPO}/releases/latest`;
+const PASTA = process.env.XPCOS_ATUALIZACAO_PASTA || path.join(process.env.ProgramData || os.tmpdir(), 'XPC Booster OS', 'atualizacao');   // a variável é só para testes
+
+// "v1.10.2" > "v1.9.9"
+function comparar(a, b) {
+  const pa = String(a).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); }
+  return 0;
+}
+
+// Portátil: o electron-builder informa o .exe original nesta variável
+function tipoInstalacao() { return process.env.PORTABLE_EXECUTABLE_FILE ? 'portatil' : 'instalado'; }
+
+async function verificar(net, versaoAtual) {
+  const r = await net.fetch(API, { headers: { 'User-Agent': 'XPC-Booster-OS-atualizador', Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+  if (!r.ok) throw new Error(`GitHub respondeu ${r.status}`);
+  const rel = await r.json();
+  const versao = String(rel.tag_name || '').replace(/^v/i, '');
+  const tipo = tipoInstalacao();
+  const nome = tipo === 'portatil' ? 'XPC-Booster-OS-Portatil.exe' : 'XPC-Booster-OS-Instalador.exe';
+  const ativo = (rel.assets || []).find((a) => a.name === nome);
+  const hash = (rel.assets || []).find((a) => a.name === nome + '.sha256');
+  const notas = String(rel.body || '');
+  return {
+    temNova: !!(versao && ativo && comparar(versao, versaoAtual) > 0),
+    versao, atual: versaoAtual, tipo,
+    obrigatoria: /\[obrigat[óo]ria\]/i.test(notas),
+    notas: notas.replace(/\[obrigat[óo]ria\]/ig, '').trim().slice(0, 4000),
+    tamanhoMB: ativo ? Math.round(ativo.size / 1048576) : 0,
+    url: ativo && ativo.browser_download_url, urlHash: hash && hash.browser_download_url, nome,
+  };
+}
+
+async function baixar(net, url, destino, aoProgresso) {
+  const r = await net.fetch(url, { headers: { 'User-Agent': 'XPC-Booster-OS-atualizador' } });
+  if (!r.ok || !r.body) throw new Error(`download falhou (${r.status})`);
+  const total = Number(r.headers.get('content-length')) || 0;
+  const tmp = destino + '.baixando';
+  const out = fs.createWriteStream(tmp);
+  const leitor = r.body.getReader();
+  let feito = 0, ultimo = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    if (!out.write(Buffer.from(value))) await new Promise((ok) => out.once('drain', ok));
+    feito += value.length;
+    if (aoProgresso && Date.now() - ultimo > 400) { ultimo = Date.now(); aoProgresso(total ? `${Math.round((feito / total) * 100)}%` : `${Math.round(feito / 1048576)} MB`); }
+  }
+  await new Promise((ok, erro) => out.end((e) => (e ? erro(e) : ok())));
+  fs.renameSync(tmp, destino);
+}
+
+function sha256(arq) {
+  return new Promise((ok, erro) => {
+    const h = crypto.createHash('sha256');
+    fs.createReadStream(arq).on('data', (d) => h.update(d)).on('end', () => ok(h.digest('hex').toUpperCase())).on('error', erro);
+  });
+}
+
+// Baixa, confere e deixa tudo pronto. Devolve uma função que troca a versão (chamar e depois fechar o app).
+async function preparar(net, info, aoProgresso) {
+  if (!info || !info.url) throw new Error('não há atualização para baixar');
+  if (!info.urlHash) throw new Error('a versão nova não tem o arquivo de conferência (SHA-256): por segurança não vou instalar');
+  fs.mkdirSync(PASTA, { recursive: true });
+  for (const f of fs.readdirSync(PASTA)) { try { fs.rmSync(path.join(PASTA, f), { force: true }); } catch (_) {} }
+  const arq = path.join(PASTA, `${info.versao}-${info.nome}`);
+  aoProgresso && aoProgresso('Conferindo a versão nova...');
+  const rh = await net.fetch(info.urlHash, { headers: { 'User-Agent': 'XPC-Booster-OS-atualizador' } });
+  const esperado = (await rh.text()).trim().split(/\s+/)[0].toUpperCase();
+  if (!/^[0-9A-F]{64}$/.test(esperado)) throw new Error('arquivo de conferência inválido');
+  await baixar(net, info.url, arq, aoProgresso);
+  aoProgresso && aoProgresso('Conferindo o arquivo baixado...');
+  const real = await sha256(arq);
+  if (real !== esperado) { fs.rmSync(arq, { force: true }); throw new Error('o arquivo baixado não confere com o oficial (SHA-256). Nada foi instalado.'); }
+  return () => trocar(info.tipo, arq);
+}
+
+// A troca é feita por uma TAREFA AGENDADA de uso único: ela roda separada do programa (que vai fechar),
+// na sessão do usuário (o programa reabre visível) e se apaga no fim. Funciona mesmo quando o Windows
+// encerra os processos filhos junto com o programa.
+function trocar(tipo, arq) {
+  const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+  const tarefa = 'XPC Booster OS - atualizar';
+  const script = path.join(PASTA, 'trocar.ps1');
+  const corpo = [
+    `$pidVelho = ${process.pid}`,
+    `$novo = ${q(arq)}`,
+    `$alvo = ${q(process.env.PORTABLE_EXECUTABLE_FILE || '')}`,
+    `$tipo = ${q(tipo)}`,
+    `$tarefa = ${q(tarefa)}`,
+    `Start-Transcript -LiteralPath ${q(path.join(PASTA, 'trocar.log'))} -Force | Out-Null`,
+    'try {',
+    '  try { Wait-Process -Id $pidVelho -Timeout 90 -ErrorAction SilentlyContinue } catch {}',
+    '  if ($tipo -eq \'instalado\') {',
+    '    Start-Process -FilePath $novo -ArgumentList \'/S\', \'--force-run\' -Wait',
+    '  } else {',
+    '    $ok = $false',
+    '    for ($i = 0; $i -lt 60 -and -not $ok; $i++) { try { Copy-Item -LiteralPath $novo -Destination $alvo -Force -ErrorAction Stop; $ok = $true } catch { Start-Sleep -Seconds 2 } }',
+    '    if ($ok) { try { Start-Process -FilePath $alvo -Verb RunAs -ErrorAction Stop } catch { Start-Process -FilePath $alvo } }',
+    '  }',
+    '  Remove-Item -LiteralPath $novo -Force -ErrorAction SilentlyContinue',
+    '} finally {',
+    '  Unregister-ScheduledTask -TaskName $tarefa -Confirm:$false -ErrorAction SilentlyContinue',
+    '}',
+  ].join('\r\n');
+  fs.writeFileSync(script, '\ufeff' + corpo, 'utf8');
+  const registrar = [
+    `$script = ${q(script)}`,
+    `$tarefa = ${q(tarefa)}`,
+    '$eu = [Security.Principal.WindowsIdentity]::GetCurrent()',
+    '$admin = ([Security.Principal.WindowsPrincipal]$eu).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)',
+    '$acao = New-ScheduledTaskAction -Execute \'powershell.exe\' -Argument (\'-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "\' + $script + \'"\')',
+    '$quem = New-ScheduledTaskPrincipal -UserId $eu.Name -LogonType Interactive -RunLevel $(if ($admin) { \'Highest\' } else { \'Limited\' })',
+    '$cfg = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 15)',
+    'Register-ScheduledTask -TaskName $tarefa -Action $acao -Principal $quem -Settings $cfg -Force | Out-Null',
+    'Start-ScheduledTask -TaskName $tarefa',
+  ].join('\n');
+  const r = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(registrar, 'utf16le').toString('base64')], { windowsHide: true, encoding: 'utf8', timeout: 60000 });
+  if (r.status !== 0) throw new Error('não consegui agendar a troca da versão: ' + String(r.stderr || r.error || '').slice(0, 300));
+}
+
+module.exports = { verificar, preparar, comparar, tipoInstalacao, REPO };

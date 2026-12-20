@@ -4,6 +4,22 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $pasta = Join-Path $env:ProgramData 'XPC Booster OS'
 $op = Get-Content -LiteralPath $env:XPCOS_OPCOES -Raw -Encoding UTF8 | ConvertFrom-Json
+# modo avancado: grupos desmarcados pela pessoa ficam em $op.pular
+function Pular($s) { if ($op -and $op.pular -and (@($op.pular) -contains $s)) { Log "  (grupo $s pulado: desmarcado no modo avancado)"; return $true }; return $false }
+# apps que a pessoa pediu para manter (Xbox, Outlook/Teams, OneDrive)
+function Extras-Manter {
+  $x = @()
+  if ($op.manterXbox) { $x += 'Microsoft.GamingApp','Microsoft.XboxGamingOverlay','Microsoft.XboxGameOverlay','Microsoft.XboxIdentityProvider','Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI','Microsoft.XboxApp' }
+  if ($op.manterOutlookTeams) { $x += 'Microsoft.OutlookForWindows','MSTeams','MicrosoftTeams','Microsoft.Todos' }
+  if ($op.manterOneDrive) { $x += 'Microsoft.OneDriveSync' }
+  $x
+}
+# servicos que ficam como estao por causa das opcoes (rede de escritorio, Xbox)
+function Protegido($nome) {
+  if ($op.manterRede -and $nome -in 'LanmanServer','LanmanWorkstation','lmhosts','FDResPub','fdPHost','SSDPSRV','upnphost','NetBT','Browser') { Log "  $nome mantido (compartilhamento de rede)"; return $true }
+  if ($op.manterXbox -and $nome -match '^(Xbl|Xbox)') { return $true }
+  return $false
+}
 New-Item -ItemType Directory -Force $pasta | Out-Null
 $logArq = Join-Path $pasta 'rodada5b.log'
 $bkArq  = Join-Path $pasta 'backup-rodada5b.json'
@@ -31,6 +47,7 @@ function Del-Reg($path, $name) {
   Remove-ItemProperty $path -Name $name -ErrorAction SilentlyContinue
 }
 function Set-Svc($nome, $tipo, $motivo) {
+  if (Protegido $nome) { return }
   $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$nome"
   if (-not (Test-Path $k)) { return }
   $antes = (Get-ItemProperty $k).Start
@@ -88,6 +105,7 @@ Medir 'ANTES'
 Salvar
 
 # Servicos que a atualizacao do Windows religou ou que sao acionados no boot
+if (-not (Pular 'rodada5b.1')) {
 Log 'Servicos'
 if ($ssd) { Forca-Svc 'SysMain' 'Disabled' '[412] SysMain voltou para Auto depois da atualizacao' }
 Forca-Svc 'TrkWks' 'Disabled' '[411] rastreio de atalhos (protegido na R5)'
@@ -97,9 +115,11 @@ if ($btPareados.Count -eq 0) {
   Forca-Svc 'BTAGService' 'Disabled' '[5b-2] audio Bluetooth maos-livres, nenhum pareado'
   Forca-Svc 'BthAvctpSvc' 'Disabled' '[5b-2] controle de midia Bluetooth, nenhum pareado'
 }
+}
 Salvar
 
 # Processos que ainda abrem no logon
+if (-not (Pular 'rodada5b.2')) {
 Log 'Processos no logon'
 $ifeo = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options'
 if (-not (Test-Path "$ifeo\CrossDeviceResume.exe")) { $bk.chaves += "$ifeo\CrossDeviceResume.exe" }
@@ -114,9 +134,11 @@ Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'ConnectedSea
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'AllowCloudSearch' 0
 Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' 'AllowCortana' 0
 Log '  [5b-5] busca 100% local (sem web, sem nuvem, sem Cortana). O SearchHost com WebView continua: a tela de busca do Win11 e feita nele'
+}
 Salvar
 
 # Tarefas com gatilho de logon/boot que nao servem em PC domestico
+if (-not (Pular 'rodada5b.3')) {
 Log 'Tarefas de logon/boot'
 foreach ($t in '\Microsoft\Windows\AccountHealth\RecoverabilityToastTask',
   '\Microsoft\Windows\Active Directory Rights Management Services Client\AD RMS Rights Policy Template Management (Manual)',
@@ -130,6 +152,7 @@ foreach ($t in '\Microsoft\Windows\AccountHealth\RecoverabilityToastTask',
   '\Microsoft\Windows\Data Integrity Scan\Data Integrity Check And Scan',
   '\Microsoft\Windows\Device Information\Device',
   '\Microsoft\Windows\Device Information\Device User') { Desliga-Tarefa $t }
+}
 Salvar
 
 Medir 'DEPOIS (sem reiniciar)'

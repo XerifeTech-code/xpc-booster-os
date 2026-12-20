@@ -147,3 +147,73 @@ main { flex: 1; overflow-y: auto; padding: 28px 36px 30px; }
 .vivo.lento { color: var(--amarelo); }
 .vivo:empty { display: none; }
 @keyframes pulsar { 50% { opacity: .25; } }
+/* 1.3.0 */
+.gratis { color: var(--verde); font-size: 11.5px; margin: 2px 0; }
+.atu { border: 1px solid #3dff9a66; background: #3dff9a10; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
+.atu-t { font-weight: 600; color: var(--verde); margin-bottom: 6px; }
+.estado-aplicado { flex-wrap: wrap; }
+.ja-txt { flex: 1; min-width: 280px; }
+.ja-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.sub-h { font: 600 13px 'Bahnschrift', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--ciano); margin: 0 0 8px; }
+.perfis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.perfil { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; background: var(--painel); cursor: pointer; }
+.perfil .t { font-weight: 700; }
+.perfil .d { color: var(--fraco); font-size: 12px; line-height: 1.35; margin-top: 2px; }
+.perfil.sel { border-color: var(--ciano); box-shadow: 0 0 0 1px var(--ciano) inset, 0 0 14px #22e1ff22; }
+.perfil.personalizado { cursor: default; opacity: .75; }
+.perfil.personalizado.sel { opacity: 1; }
+.cfg { align-items: center; }
+.sep { width: 1px; align-self: stretch; background: var(--borda); margin: 0 4px; }
+.avancado { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 12px 16px; margin: 6px 0 14px; }
+.avancado summary { cursor: pointer; }
+.av-etapa h3 { font: 600 13px 'Bahnschrift', sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ciano); margin: 14px 0 6px; }
+.av-item { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 1px solid var(--borda); border-radius: 9px; margin-bottom: 6px; background: var(--painel2); cursor: pointer; }
+.av-item input { width: 17px; height: 17px; accent-color: var(--ciano); margin-top: 3px; flex: none; }
+.av-item.off { opacity: .55; }
+.av-item .t { font-weight: 600; }
+.av-det { display: none; margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--fraco); }
+#av-lista.detalhado .av-det { display: block; }
+.grupo-xerife { border: 1px solid #22e1ff44; border-radius: 12px; padding: 12px 14px; background: #22e1ff08; }
+.previa-topo { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.prev-num { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.prev-num div { background: var(--painel2); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
+.prev-num b { font: 400 26px 'Tech', 'Bahnschrift', monospace; color: var(--ciano); }
+.prev-num span { font-size: 13px; }
+.prev-num small { color: var(--fraco); font-size: 11.5px; }
+.prev-lista { columns: 2; font-size: 13px; color: #c6d3e3; margin: 6px 0; }
+.previa details { margin: 6px 0; }
+.previa summary { cursor: pointer; color: var(--ciano); }
+.erro-c { border-color: #ff5a6e88; color: var(--vermelho); }
+.anuncio-caixa { margin: 14px auto; text-align: center; }
+.anuncio-caixa iframe { border: 0; display: block; margin: 0 auto; border-radius: 6px; background: #ffffff08; max-width: 100%; }
+.anuncio-topo { display: flex; justify-content: center; gap: 14px; font-size: 11px; color: var(--fraco); margin-bottom: 4px; }
+.anuncio-topo .link { font-size: 11px; }
+.res-quadro { background: radial-gradient(circle at 85% 0, #22e1ff22, transparent 50%), linear-gradient(180deg, #0d1420, #070b12); border: 1px solid #22e1ff55; border-radius: 16px; padding: 22px 24px 14px; margin-bottom: 10px; }
+.res-cab { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.res-cab img { width: 52px; height: 52px; }
+.res-cab > div:nth-child(2) { flex: 1; }
+.res-dest { text-align: right; }
+.res-dest b { display: block; font: 400 44px 'Tech', 'Bahnschrift', monospace; color: var(--verde); text-shadow: 0 0 18px #3dff9a66; line-height: 1; }
+.res-dest span { color: var(--fraco); font-size: 13px; }
+.res-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.res-item { background: #0b1320; border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; }
+.res-item .r { color: var(--fraco); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.res-item .vs { font-size: 18px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.res-item .a { color: var(--fraco); text-decoration: line-through; font-size: 15px; }
+.res-item .seta { color: var(--fraco); }
+.res-item .dif { font-size: 13px; color: var(--fraco); }
+.res-item.bom { border-color: #3dff9a55; } .res-item.bom .d, .res-item.bom .dif { color: var(--verde); }
+.res-item.ruim .dif { color: var(--amarelo); }
+.res-rodape { text-align: right; color: var(--fraco); font-size: 11px; margin-top: 10px; }
+.modal { position: fixed; inset: 0; background: #000a; display: flex; align-items: center; justify-content: center; z-index: 20; }
+.modal .caixa { width: min(640px, 92vw); max-height: 88vh; overflow: auto; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; padding: 20px 24px; box-shadow: 0 20px 60px #000b; }
+.modal h2 { font: 600 18px 'Bahnschrift', sans-serif; margin: 0 0 8px; color: var(--ciano); }
+.modal .fim { justify-content: flex-end; margin-top: 16px; }
+#desf-lista { display: grid; gap: 6px; }
+.apoio-pix { display: flex; gap: 18px; align-items: center; margin: 12px 0; }
+.apoio-pix .qr { width: 150px; height: 150px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; color: #333; flex: none; }
+.apoio-pix .qr img { width: 142px; height: 142px; }
+.apoio-pix .valor { font: 700 28px 'Bahnschrift', sans-serif; }
+.apoio-ok code { color: var(--verde); font-size: 16px; }
+.apoio-chave summary { cursor: pointer; color: var(--ciano); font-size: 13px; margin-top: 8px; }
+.apoio-chave input { flex: 1; background: var(--painel2); border: 1px solid var(--borda); border-radius: 8px; color: var(--texto); padding: 8px 10px; font: 14px Consolas, monospace; }

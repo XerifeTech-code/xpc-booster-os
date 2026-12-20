@@ -1,0 +1,527 @@
+[
+    {
+        "id":  "rodada1.1",
+        "etapa":  "rodada1",
+        "titulo":  "1. ENERGIA - Alto desempenho (cria se nao existir)",
+        "itens":  [
+
+                  ],
+        "ajustes":  3
+    },
+    {
+        "id":  "rodada1.2",
+        "etapa":  "rodada1",
+        "titulo":  "2. VISUAL - melhor desempenho, mantendo fonte suave e miniaturas",
+        "itens":  [
+
+                  ],
+        "ajustes":  12
+    },
+    {
+        "id":  "rodada1.3",
+        "etapa":  "rodada1",
+        "titulo":  "3. INICIALIZACAO - OneDrive e pre-carregamento do Edge",
+        "itens":  [
+
+                  ],
+        "ajustes":  2
+    },
+    {
+        "id":  "rodada1.4",
+        "etapa":  "rodada1",
+        "titulo":  "4. SERVICOS - telemetria, entrega, localizacao, indexacao",
+        "itens":  [
+
+                  ],
+        "ajustes":  6
+    },
+    {
+        "id":  "rodada1.5",
+        "etapa":  "rodada1",
+        "titulo":  "5. GAME DVR",
+        "itens":  [
+
+                  ],
+        "ajustes":  3
+    },
+    {
+        "id":  "rodada1.6",
+        "etapa":  "rodada1",
+        "titulo":  "6. APPS DE FABRICA",
+        "itens":  [
+
+                  ],
+        "ajustes":  2
+    },
+    {
+        "id":  "rodada1.8",
+        "etapa":  "rodada1",
+        "titulo":  "8. DEFENDER - limita CPU nas varreduras (antivirus continua LIGADO)",
+        "itens":  [
+
+                  ],
+        "ajustes":  0
+    },
+    {
+        "id":  "rodada1.7",
+        "etapa":  "rodada1",
+        "titulo":  "7. LIMPEZA",
+        "itens":  [
+
+                  ],
+        "ajustes":  0
+    },
+    {
+        "id":  "rodada2.a",
+        "etapa":  "rodada2",
+        "titulo":  "A. APPS: fica so a Loja (+ pecas que a Loja/seguranca/codecs precisam)",
+        "itens":  [
+
+                  ],
+        "ajustes":  4
+    },
+    {
+        "id":  "rodada2.b",
+        "etapa":  "rodada2",
+        "titulo":  "B. Iniciar sem propaganda (LinkedIn/WhatsApp/Adobe Express...) e sem reinstalacao silenciosa",
+        "itens":  [
+
+                  ],
+        "ajustes":  19
+    },
+    {
+        "id":  "rodada2.c",
+        "etapa":  "rodada2",
+        "titulo":  "C. SVCHOST: agrupar servicos (menos processos)",
+        "itens":  [
+
+                  ],
+        "ajustes":  1
+    },
+    {
+        "id":  "rodada2.d",
+        "etapa":  "rodada2",
+        "titulo":  "D. SERVICOS nao essenciais -\u003e Manual (iniciam sozinhos se algo precisar)",
+        "itens":  [
+
+                  ],
+        "ajustes":  25
+    },
+    {
+        "id":  "rodada2.e",
+        "etapa":  "rodada2",
+        "titulo":  "E. TAREFAS de telemetria",
+        "itens":  [
+
+                  ],
+        "ajustes":  1
+    },
+    {
+        "id":  "rodada2.f",
+        "etapa":  "rodada2",
+        "titulo":  "F. REGISTRO: menos atraso, mais resposta, mais estabilidade",
+        "itens":  [
+
+                  ],
+        "ajustes":  26
+    },
+    {
+        "id":  "rodada3.1",
+        "etapa":  "rodada3",
+        "titulo":  "1. ENERGIA",
+        "itens":  [
+                      "$($a[3])",
+                      "[2] Plano \u0027XPC Booster OS - Supremo\u0027 ativo ($sup) [12] bateria detectada: $temBateria",
+                      "[78] manutencao automatica nao acorda o PC"
+                  ],
+        "ajustes":  9
+    },
+    {
+        "id":  "rodada3.2",
+        "etapa":  "rodada3",
+        "titulo":  "2. VISUAL",
+        "itens":  [
+                      "[20][21][22] entrada sem desfoque, sem animacao de primeiro login, sem som de inicializacao",
+                      "[25][29][30][31][34][120][130] sem Visao de Tarefas, Explorador em Este Computador, extensoes visiveis, sem recentes, sem barra de Snap, miniaturas rapidas",
+                      "[31][32] Galeria, Inicio e OneDrive fora do painel do Explorador",
+                      "[33][36] sem notificacoes de sugestao, sem destaques na busca",
+                      "[123] atalhos de Teclas de Aderencia/Filtro desligados",
+                      "[124] Modo de Jogo ligado",
+                      "[129] nao reabre apps sozinho ao entrar"
+                  ],
+        "ajustes":  28
+    },
+    {
+        "id":  "rodada3.3",
+        "etapa":  "rodada3",
+        "titulo":  "3. SERVICOS conforme o hardware",
+        "itens":  [
+                      "[56] Bluetooth presente - mantido",
+                      "[57] Wi-Fi presente - mantido"
+                  ],
+        "ajustes":  17
+    },
+    {
+        "id":  "rodada3.4",
+        "etapa":  "rodada3",
+        "titulo":  "4. TAREFAS",
+        "itens":  [
+                      "[77] Compatibility Appraiser desativada (como SYSTEM)\u0027 } else { Log \u0027  [77] Appraiser continua ativa"
+                  ],
+        "ajustes":  1
+    },
+    {
+        "id":  "rodada3.5",
+        "etapa":  "rodada3",
+        "titulo":  "5. PRIVACIDADE",
+        "itens":  [
+                      "[84]-[89] sem coleta de digitacao, sem sincronizar configuracoes, sem experiencias personalizadas, sem Encontrar Dispositivo, apps sem segundo plano, sem pedidos de feedback"
+                  ],
+        "ajustes":  11
+    },
+    {
+        "id":  "rodada3.6",
+        "etapa":  "rodada3",
+        "titulo":  "6. MEMORIA",
+        "itens":  [
+                      "[90] arquivo de paginacao fixo: $alvo MB (vale apos reiniciar)",
+                      "[90] pouco espaco - paginacao mantida automatica",
+                      "[92] pre-lancamento de apps desligado",
+                      "[93] kernel fica na RAM (DisablePagingExecutive)",
+                      "[95] armazenamento reservado ja estava desligado"
+                  ],
+        "ajustes":  1
+    },
+    {
+        "id":  "rodada3.7",
+        "etapa":  "rodada3",
+        "titulo":  "7. DISCO",
+        "itens":  [
+                      "[98] NTFS sem nomes curtos 8.3 (novos arquivos)",
+                      "[100] indexacao desligada na raiz do C:",
+                      "[105] TRIM: $dn",
+                      "[104] Sensor de Armazenamento: mensal, temporarios e lixeira com mais de 30 dias"
+                  ],
+        "ajustes":  4
+    },
+    {
+        "id":  "rodada3.8",
+        "etapa":  "rodada3",
+        "titulo":  "8. REDE",
+        "itens":  [
+                      "[110] NetBIOS sobre TCP/IP e LLMNR desligados",
+                      "[111] Teredo, 6to4 e ISATAP desligados",
+                      "[114] SMB1 removido\u0027 } else { Log \u0027  [114] SMB1 ja desligado",
+                      "[112] economia de energia desligada: $($n.Name) (vale apos reiniciar)"
+                  ],
+        "ajustes":  3
+    },
+    {
+        "id":  "rodada3.9",
+        "etapa":  "rodada3",
+        "titulo":  "9. BOOT, DEFENDER, WINDOWS UPDATE",
+        "itens":  [
+                      "[127] menu de boot: $($bk.extra.bcdTimeout) s -\u003e 3 s",
+                      "[135] Defender so com avisos importantes (protecao continua ligada)",
+                      "[136][138][139][140] horario ativo 8h-2h, recursos adiados 365 dias (seguranca continua), sem reinicio com usuario logado"
+                  ],
+        "ajustes":  7
+    },
+    {
+        "id":  "rodada3.10",
+        "etapa":  "rodada3",
+        "titulo":  "10. IDENTIDADE XPC BOOSTER OS",
+        "itens":  [
+                      "[19][141] tela de bloqueio com o papel XPC Booster (sem Spotlight)",
+                      "[142] Configuracoes \u003e Sistema \u003e Sobre: XPC Booster OS - Xerife Tech",
+                      "[144] cor de destaque ciano"
+                  ],
+        "ajustes":  11
+    },
+    {
+        "id":  "rodada4.menu",
+        "etapa":  "rodada4",
+        "titulo":  "MENU DE CONTEXTO CLASSICO (pedido do usuario)",
+        "itens":  [
+                      "[28] menu do clique direito classico (completo e instantaneo)"
+                  ],
+        "ajustes":  0
+    },
+    {
+        "id":  "rodada4.14",
+        "etapa":  "rodada4",
+        "titulo":  "14. IA DO WINDOWS",
+        "itens":  [
+                      "[147][148][149] Recall, agente das Configuracoes e acoes de IA do Explorador bloqueados",
+                      "[152] pacote removido: $n",
+                      "[155][156] IA no Paint e no Bloco de Notas bloqueada"
+                  ],
+        "ajustes":  10
+    },
+    {
+        "id":  "rodada4.15",
+        "etapa":  "rodada4",
+        "titulo":  "15. SERVICOS",
+        "itens":  [
+                      "Ndu -\u003e Disabled ([162] monitor de rede que vaza memoria)",
+                      "[163] deteccao automatica de proxy (WPAD) desligada",
+                      "[203] impressora virtual removida: $($p.Name)"
+                  ],
+        "ajustes":  6
+    },
+    {
+        "id":  "rodada4.16",
+        "etapa":  "rodada4",
+        "titulo":  "16. TAREFAS",
+        "itens":  [
+                      "[233] orfa (programa nao existe): $exe"
+                  ],
+        "ajustes":  9
+    },
+    {
+        "id":  "rodada4.17",
+        "etapa":  "rodada4",
+        "titulo":  "17. RECURSOS OPCIONAIS",
+        "itens":  [
+                      "[234-246] capacidade removida: $($c.Name)\" } else { Log \"  nao removeu: $($c.Name)",
+                      "[238-252] recurso desligado: $f",
+                      "[248] Hyper-V/WSL/Sandbox ja desligados"
+                  ],
+        "ajustes":  2
+    },
+    {
+        "id":  "rodada4.18",
+        "etapa":  "rodada4",
+        "titulo":  "18. INICIALIZACAO E LOGIN",
+        "itens":  [
+                      "[257] tela de bloqueio pulada (vai direto para a senha)",
+                      "[258] animacao de boot simplificada",
+                      "[268][269][347] Phone Link e Dispositivos Conectados desligados"
+                  ],
+        "ajustes":  6
+    },
+    {
+        "id":  "rodada4.19",
+        "etapa":  "rodada4",
+        "titulo":  "19. INTERFACE LEVE (visual do Windows 11 mantido)",
+        "itens":  [
+                      "[270][271][273][277][278][282][283][284][287][289][292][294][306] sem animacoes, sem rolagem suave, Finalizar tarefa na barra, Iniciar sem recentes/mais usados, pastas abrem rapido, teclado com resposta maxima, Configuracoes sem pagina de anuncios"
+                  ],
+        "ajustes":  14
+    },
+    {
+        "id":  "rodada4.20",
+        "etapa":  "rodada4",
+        "titulo":  "20. MEMORIA",
+        "itens":  [
+                      "[298][299][302][303] cache para programas, desligamento rapido, prefetch mantido, superfetch off em SSD"
+                  ],
+        "ajustes":  4
+    },
+    {
+        "id":  "rodada4.21",
+        "etapa":  "rodada4",
+        "titulo":  "21. DISCO",
+        "itens":  [
+                      "[309] caches de sombreadores limpos",
+                      "[310] cache de fontes sera reconstruido no proximo boot",
+                      "[311] cache de patches do Windows Installer limpo",
+                      "[312] logs do Windows com mais de 7 dias apagados",
+                      "[308] Windows.old removido",
+                      "[314][333] cache de entrega: 5 GB / 7 dias, upload 5%",
+                      "[315] lixeira limitada a 5% do disco",
+                      "[316] despejo de memoria so pequeno (minidump)",
+                      "[317] pontos de restauracao limitados a 3%\u0027 } else { Log \u0027  [317] restauracao do sistema sem armazenamento - nada a ajustar"
+                  ],
+        "ajustes":  3
+    },
+    {
+        "id":  "rodada4.23",
+        "etapa":  "rodada4",
+        "titulo":  "23. TELEMETRIA",
+        "itens":  [
+                      "[337]-[349] inventario, compatibilidade, metadados, fala online, permissoes de apps negadas, KMS, mensagens, area de transferencia na nuvem, escrita a mao, mapas"
+                  ],
+        "ajustes":  13
+    },
+    {
+        "id":  "rodada4.24",
+        "etapa":  "rodada4",
+        "titulo":  "24. EDGE LEVE",
+        "itens":  [
+                      "[154][296][350]-[361] Edge: modo eficiencia, abas dormindo 5 min, sem barra lateral/compras/Rewards/Copilot/noticias, sem pre-busca, diagnostico minimo"
+                  ],
+        "ajustes":  1
+    },
+    {
+        "id":  "rodada4.25",
+        "etapa":  "rodada4",
+        "titulo":  "25. JOGOS",
+        "itens":  [
+                      "[362][363] otimizacao de jogos em janela e temporizador liberado"
+                  ],
+        "ajustes":  2
+    },
+    {
+        "id":  "rodada4.26",
+        "etapa":  "rodada4",
+        "titulo":  "26. SEGURANCA SEM PESO",
+        "itens":  [
+                      "[371][372] varredura rapida semanal so com PC ocioso; .zip/.rar verificados ao abrir (protecao em tempo real continua)"
+                  ],
+        "ajustes":  0
+    },
+    {
+        "id":  "rodada4.27",
+        "etapa":  "rodada4",
+        "titulo":  "27. WINDOWS UPDATE",
+        "itens":  [
+                      "[381] sem atualizacoes de outros produtos Microsoft (Windows e seguranca continuam)",
+                      "[380] armazenamento reservado: codigo $LASTEXITCODE (se falhar, repetir apos reiniciar)"
+                  ],
+        "ajustes":  1
+    },
+    {
+        "id":  "rodada4.22",
+        "etapa":  "rodada4",
+        "titulo":  "22. REDE (por ultimo: pode reconectar o Wi-Fi)",
+        "itens":  [
+                      "[324][325][326][328][334] DNS sobre HTTPS permitido, TCP normal, RSS, sem hotspots sugeridos, cache DNS negativo 5 s",
+                      "[332] Nagle desligado (menos atraso em jogos online)",
+                      "[329][330][331] $($n.Name): $($ap.DisplayName) -\u003e $alvo"
+                  ],
+        "ajustes":  5
+    },
+    {
+        "id":  "rodada4.limpeza",
+        "etapa":  "rodada4",
+        "titulo":  "LIMPEZA PESADA (por ultimo, demora)",
+        "itens":  [
+
+                  ],
+        "ajustes":  0
+    },
+    {
+        "id":  "rodada5.30",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 30: processos residentes",
+        "itens":  [
+                      "[398] Continuar de onde parou (CrossDeviceResume) desligado",
+                      "[399] aviso de reinicio do Windows Update sem janela",
+                      "[400] atualizador do Edge so 1x por semana",
+                      "[401] busca sem destaques/conteudo da web",
+                      "[403] SmartScreen para apps da Loja off (o do Edge e do Explorer ficam)",
+                      "[404] historico de digitacao e insights do teclado off",
+                      "[405] icone da Seguranca do Windows fora da inicializacao (protecao continua)"
+                  ],
+        "ajustes":  14
+    },
+    {
+        "id":  "rodada5.31",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 31: servicos",
+        "itens":  [
+                      "[413] LanmanServer mantido: ha pastas compartilhadas",
+                      "[418] Bluetooth mantido: ha dispositivo pareado"
+                  ],
+        "ajustes":  23
+    },
+    {
+        "id":  "rodada5.33",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 33: tarefas",
+        "itens":  [
+
+                  ],
+        "ajustes":  2
+    },
+    {
+        "id":  "rodada5.34",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 34: CPU e latencia",
+        "itens":  [
+                      "[459] interrupcoes MSI ligadas em: $(if ($msi) { $msi -join \u0027; \u0027 } else { \u0027nenhum (ja estavam ou nao suportam)\u0027 })",
+                      "[462][475] CPU sobe o clock mais rapido (limiares 10/8, EPP 0) + link SATA sem economia (HIPM/DIPM off)",
+                      "[468] Inicializacao rapida e hibernacao off (boot limpo, hiberfil.sys apagado)",
+                      "[468] tem bateria: hibernacao mantida",
+                      "[469] atualizadores e indexador com prioridade baixa de CPU e disco",
+                      "[470] executaveis de telemetria bloqueados (CompatTelRunner, DeviceCensus)",
+                      "[471] estimativa de energia por app off"
+                  ],
+        "ajustes":  14
+    },
+    {
+        "id":  "rodada5.35",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 35: disco",
+        "itens":  [
+                      "[473] NTFS: sem nomes 8.3 novos em C:, cache de metadados maior, zona MFT 2 (antes: $($bk.extra.fsutil.memoryusage)/$($bk.extra.fsutil.mftzone))",
+                      "[477] ReTrim no SSD",
+                      "[480] page combining off (menos CPU parado)",
+                      "[479] compressao de memoria mantida ($($mm.MemoryCompression)) - 8 GB",
+                      "[448][481] fila de relatorios de erro apagada",
+                      "[482][483] cache de icones maior + Explorer sem varrer rede"
+                  ],
+        "ajustes":  8
+    },
+    {
+        "id":  "rodada5.36",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 36: resposta da interface",
+        "itens":  [
+                      "[486] menu de contexto sem Compartilhar, Conceder acesso, Incluir na biblioteca, Versoes anteriores, Transmitir",
+                      "[485]-[492] logon sem espera, sem Visao de Tarefas, sem dicas/boas-vindas, Iniciar sem recentes/recomendados, Alt+Tab so janelas"
+                  ],
+        "ajustes":  16
+    },
+    {
+        "id":  "rodada5.37",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 37: apps que sobraram",
+        "itens":  [
+                      "[493] Copilot (programa) desinstalado: $exe",
+                      "[494] capacidade removida: $($c.Name)",
+                      "[499] nenhum app removivel sobrando"
+                  ],
+        "ajustes":  4
+    },
+    {
+        "id":  "rodada5.38",
+        "etapa":  "rodada5",
+        "titulo":  "Grupo 38: drivers e boot",
+        "itens":  [
+                      "[506] $($fant.Count) dispositivos fantasma (nao conectados) removidos da lista",
+                      "[507] boot silencioso (quietboot)"
+                  ],
+        "ajustes":  3
+    },
+    {
+        "id":  "rodada5b.1",
+        "etapa":  "rodada5b",
+        "titulo":  "Servicos que a atualizacao do Windows religou ou que sao acionados no boot",
+        "itens":  [
+
+                  ],
+        "ajustes":  6
+    },
+    {
+        "id":  "rodada5b.2",
+        "etapa":  "rodada5b",
+        "titulo":  "Processos que ainda abrem no logon",
+        "itens":  [
+                      "[5b-3] CrossDeviceResume bloqueado (a chave IsResumeAllowed sozinha nao bastou)",
+                      "[5b-4] atualizador do Edge nao abre mais no logon (a tarefa UA semanal continua e o Edge se atualiza quando aberto)",
+                      "[5b-5] busca 100% local (sem web, sem nuvem, sem Cortana). O SearchHost com WebView continua: a tela de busca do Win11 e feita nele"
+                  ],
+        "ajustes":  7
+    },
+    {
+        "id":  "rodada5b.3",
+        "etapa":  "rodada5b",
+        "titulo":  "Tarefas com gatilho de logon/boot que nao servem em PC domestico",
+        "itens":  [
+
+                  ],
+        "ajustes":  1
+    }
+]
